@@ -9,6 +9,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import sharp from "sharp";
+import { nearCorner } from "../src/components/sites/cube-objects/engine/floor.ts";
 import { clamp, cross, dot, flatCamera, look, readModel, smooth, studioCamera, unit } from "./cube-objects-model.mjs";
 
 const ROOT = process.env.CUBE_OUT ?? "public/sites/cube-objects";
@@ -305,6 +306,15 @@ function climb(view, frame, top) {
   return sharp(out, { raw: { width, height, channels: 4 } });
 }
 
+/** Lays the mesh so that every face carries on the squares of the floor, which start at a corner of the piece. */
+function rule(model, [x, y]) {
+  for (const { face } of model.triangles) {
+    const from = [x, y, 0];
+    // A sloping face counts from its foot.
+    face.from = [dot(face.a, from), face.level ? dot(face.b, from) : face.lo[1]];
+  }
+}
+
 async function make(o, data) {
   const model = readModel(data);
   const hole = o.id === "coffee-table" ? data.q.findIndex((v) => v[2] > 0.3 && Math.abs(v[5]) < 0.01) : -1;
@@ -323,9 +333,11 @@ async function make(o, data) {
   };
   const webp = (picture, quality, path) => picture.webp({ quality, alphaQuality: 90, effort: 6 }).toFile(`${ROOT}/${path}.webp`);
 
+  rule(model, o.lo);
   const flat = flatCamera(o, SCALE, MARGIN);
   await webp(draw(model, trace(model, flat, hole), flat, shade), 86, `index/${o.id}`);
 
+  rule(model, nearCorner(o));
   const [x0, y0, x1, y1] = o.box;
   const crop = [x0 - ROOM, y0 - ROOM, x1 - x0 + 2 * ROOM, y1 - y0 + 2 * ROOM].map((v) => Math.round(v * 10) / 10);
   const studio = studioCamera(o, crop, LONGEST / Math.max(crop[2], crop[3]));

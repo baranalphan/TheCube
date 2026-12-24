@@ -130,7 +130,17 @@
   background: linear-gradient(#fff0, #ffffff1f 2px, #fff 3px, #fff 4px, #ffffff1f 5px, #fff0);
 }
 
-.co-prism.is-bright i {
+/* The two near sides of the footprint, on the lines of the floor. In 3D they may turn to the back. */
+.co-prism i:nth-child(1),
+.co-prism i:nth-child(4) {
+  opacity: 0.5;
+}
+
+.is-3d .co-prism i:nth-child(n) {
+  opacity: 0.16;
+}
+
+.co-prism.is-bright i:nth-child(n) {
   opacity: 1;
   transition: opacity 0.12s;
 }
@@ -662,19 +672,39 @@
 }
 
 .co-floor {
-  /* The squares, the fine lines between them, and darkness at both sides. */
   --square: calc(var(--s) * 0.70710678);
   position: relative;
   isolation: isolate;
   height: calc(var(--down-wide) * var(--s));
   overflow: hidden;
   overflow: clip;
-  background:
-    linear-gradient(90deg, #000, #0000 14%, #0000 86%, #000),
-    calc(50% + var(--square) / 2) 0 / var(--square) calc(var(--square) / 2)
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50' preserveAspectRatio='none'%3E%3Cpath d='M-10-5L110 55M-10 55L110-5M-10 5L10-5M90-5L110 5M-10 45L10 55M90 55L110 45' fill='none' stroke='%23fff' stroke-opacity='.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
-    calc(50% + var(--square) / 10) 0 / calc(var(--square) / 5) calc(var(--square) / 10)
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50' preserveAspectRatio='none'%3E%3Cpath d='M-10-5L110 55M-10 55L110-5' fill='none' stroke='%23fff' stroke-opacity='.045' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+
+/* Drawn in metres from the top middle of the floor, as the pieces are placed. */
+.co-lattice {
+  position: absolute;
+  z-index: -3;
+  left: 50%;
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  overflow: visible;
+}
+
+.co-lattice path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Darkness at both sides. */
+.co-floor::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: linear-gradient(90deg, #000, #0000 14%, #0000 86%, #000);
 }
 
 /* The square below the pointer, moved by rulers.tsx. */
@@ -770,6 +800,16 @@
   stroke: #fff;
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
+}
+
+/* The footprint, on the lines of the floor. */
+.co-pic .co-base path {
+  fill: #ffffff14;
+  stroke-opacity: 0.5;
+}
+
+.co-sides {
+  opacity: 0.8;
 }
 
 .co-cage {

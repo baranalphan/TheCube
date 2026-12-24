@@ -1,4 +1,5 @@
 import type { ObjectRecord } from "../objects";
+import { nearCorner } from "./floor";
 import { FRAGMENT, VERTEX } from "./shaders";
 
 /** One model from models.json, kept as whole numbers so the file stays small. */
@@ -50,7 +51,7 @@ interface Uploaded extends SolidPiece {
 }
 
 const UNIFORMS = [
-  "m0", "m1", "m2", "V", "S", "c", "A", "E", "Y", "L", "qo", "qe", "qh", "qk", "R", "nq", "K", "kind", "sh", "C", "hole",
+  "m0", "m1", "m2", "V", "S", "c", "A", "E", "Y", "L", "qo", "qe", "qh", "qk", "R", "nq", "K", "kind", "sh", "C", "hole", "F",
 ] as const;
 
 type Uniform = (typeof UNIFORMS)[number];
@@ -211,6 +212,7 @@ export class SolidRenderer {
     gl.uniform2f(at.C, -t.r[1], t.r[0]);
     gl.uniform3f(at.L, data.L[0], data.L[1], data.L[2]);
     gl.uniform1f(at.R, data.R);
+    gl.uniform2f(at.F, ...nearCorner(o));
     gl.uniform1i(at.nq, data.q.length);
     gl.uniform3fv(at.qo, data.q.flatMap((v) => v.slice(0, 3)));
     gl.uniform3fv(at.qe, data.q.flatMap((v) => v.slice(3, 6)));

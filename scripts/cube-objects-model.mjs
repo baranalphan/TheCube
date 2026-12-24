@@ -104,8 +104,6 @@ export function readModel(data) {
   }
   for (const face of faces.values()) {
     face.meshed = Math.min(face.hi[0] - face.lo[0], face.hi[1] - face.lo[1]) > 0.05;
-    // Level and upright faces share the squares of the floor; a sloping one counts from its foot.
-    face.from = face.level ? [0, 0] : [0, face.lo[1]];
   }
   const edges = new Map();
   for (const t of triangles) {

@@ -300,11 +300,10 @@ export class View3d {
       const q = t.to(p);
       return [left + q[0] * k, top + q[1] * k];
     };
-    const e = 0.012;
     const [x0, y0] = o.lo;
     const [x1, y1, z1] = o.hi;
-    const foot = [[x0 - e, y0 - e], [x1 + e, y0 - e], [x1 + e, y1 + e], [x0 - e, y1 + e]];
-    this.stage.prism.draw([0, z1 + e].flatMap((z) => cornerRoles(o).map((i) => at([...foot[i], z]))));
+    const foot = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    this.stage.prism.draw([0, z1].flatMap((z) => cornerRoles(o).map((i) => at([...foot[i], z]))));
     this.measure(o, solid, t, at, foot, [left, top, k]);
   }
 

@@ -259,8 +259,9 @@ export class Stage {
     const { W, H } = this;
     const [x0, y0, x1, y1] = o.box;
     const [X, Y, Z] = o.hi;
+    const [X0, Y0] = o.lo;
     const small = W < 700;
-    const big = Math.max(X - o.lo[0], Y - o.lo[1], Z);
+    const big = Math.max(X - X0, Y - Y0, Z);
     const fit = Math.min((W * (small ? 0.8 : 0.6)) / (x1 - x0), (H - (small ? 330 : 250)) / (y1 - y0));
     const k = fit * clamp((big / 1.5) ** 0.22, 0.8, 1);
     o.k = k;
@@ -268,14 +269,8 @@ export class Stage {
     o.top = (small ? (H - 110) / 2 : (H - 60) / 2) - ((y0 + y1) / 2) * k;
     // The corners in fixed roles, so one prism turns into another without twisting.
     const M = o.m;
-    const e = 0.035;
-    const foot = [
-      [o.lo[0] - e, o.lo[1] - e],
-      [X + e, o.lo[1] - e],
-      [X + e, Y + e],
-      [o.lo[0] - e, Y + e],
-    ];
-    o.cage = [Math.max(0, o.lo[2]), Z + e].flatMap((z) =>
+    const foot = [[X0, Y0], [X, Y0], [X, Y], [X0, Y]];
+    o.cage = [0, Z].flatMap((z) =>
       cornerRoles(o).map((i): Point => {
         const [x, y] = foot[i];
         const w = M[8] * x + M[9] * y + M[10] * z + M[11];

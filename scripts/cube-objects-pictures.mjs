@@ -50,8 +50,9 @@ function ground(o, place, width, height, from) {
     `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${f.x} ${f.y}) scale(${f.rx} ${f.ry})">${stops}</radialGradient>`;
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width - from}" height="${height}" viewBox="${from} 0 ${width - from} ${height}">
   <defs>${fade("l", '<stop offset=".25" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>')}
+  ${fade("n", '<stop offset=".1" stop-color="#fff" stop-opacity=".12"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>')}
   ${fade("p", '<stop stop-color="#fff" stop-opacity=".17"/><stop offset=".3" stop-color="#fff" stop-opacity=".07"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/>')}</defs>
-  <rect width="${width}" height="${height}" fill="url(#p)"/><path d="${f.lines}" fill="none" stroke="url(#l)"/></svg>`);
+  <rect width="${width}" height="${height}" fill="url(#p)"/><path d="${f.fine}" fill="none" stroke="url(#n)"/><path d="${f.lines}" fill="none" stroke="url(#l)"/><path d="${f.base}" fill="#fff" fill-opacity=".07"/></svg>`);
 }
 
 /** One piece in the camera of its photo: photo left of the cut, drawing right of it. */
@@ -70,12 +71,15 @@ async function halves(o, width, height, fill) {
   ];
 }
 
-/** The squares of the home page, 50 cm each, fading out at the sides. */
+/** Half a square of the home page, px across; half as much down. The squares measure 50 cm. */
+const half = (s) => s * 0.5 * Math.SQRT1_2;
+
+/** The squares, fading out at the sides. */
 function squares(width, height, s) {
-  const step = s * 0.5 * Math.SQRT1_2;
-  const lines = Array.from({ length: Math.ceil((width + 2 * height) / step) + 1 }, (_, i) => {
-    const x = i * step * 2 - 2 * height;
-    return `M${x} 0L${x + 2 * height} ${height}M${x + 2 * height} 0L${x} ${height}`;
+  const reach = Math.ceil(height / half(s));
+  const lines = Array.from({ length: Math.ceil(width / half(s) / 2) + 2 * reach }, (_, i) => {
+    const x = (i - reach) * half(s) * 2;
+    return `M${x} 0l${2 * height} ${height}M${x} 0l${-2 * height} ${height}`;
   }).join("");
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
   <defs><radialGradient id="f"><stop offset=".45" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
@@ -96,7 +100,13 @@ async function lineup(width, height) {
     for (const o of row) {
       const [w, h] = size(o).map((v) => v * s);
       const m = o.iso[4] * s;
-      const box = { x: x - m, y: floor - h - m, w: w + 2 * m, h: h + 2 * m };
+      // The near corner of the piece goes to the closest crossing of the lines.
+      const [lx, ly] = o.lo;
+      const corner = [((lx - ly) * Math.SQRT1_2 - o.iso[0]) * s, (o.iso[3] - ((lx + ly) * Math.SQRT1_2) / 2) * s];
+      const across = Math.round((x + corner[0]) / half(s));
+      const down = Math.round(((floor - h + corner[1]) / half(s)) * 2);
+      const on = down + ((across + down) % 2);
+      const box = { x: across * half(s) - corner[0] - m, y: (on * half(s)) / 2 - corner[1] - m, w: w + 2 * m, h: h + 2 * m };
       layers.push(...(await place(`${ROOT}/index/${o.id}.webp`, box, { width, height })));
       x += w + free / (row.length - 1);
     }

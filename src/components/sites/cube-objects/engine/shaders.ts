@@ -9,11 +9,11 @@ void main(){P=p;N=n;T=t;vec4 q=vec4(c+A*(p-c),1.);float w=dot(m2,q),x=dot(m0,q),
 /**
  * Satin steel under a soft overhead lamp: every pixel looks into the studio, onto the floor and
  * into the neighbouring sheets. The finish only softens what it mirrors, it draws no strokes.
- * The floor carries the squares of the page, 50 cm each.
+ * The floor carries the squares of the page, 50 cm and 10 cm, counted from the piece's corner F.
  */
 export const FRAGMENT = `#version 300 es
 precision highp float;in vec3 P,N,T;out vec4 o;
-uniform vec3 E;uniform mat2 Y;uniform vec2 C;uniform vec3 L,qo[${MAX_SHEETS}],qe[${MAX_SHEETS}],qh[${MAX_SHEETS}];uniform float qk[${MAX_SHEETS}],R;uniform int nq,K,kind,hole;uniform sampler2D sh;
+uniform vec3 E;uniform mat2 Y;uniform vec2 C,F;uniform vec3 L,qo[${MAX_SHEETS}],qe[${MAX_SHEETS}],qh[${MAX_SHEETS}];uniform float qk[${MAX_SHEETS}],R;uniform int nq,K,kind,hole;uniform sampler2D sh;
 float h1(float n){return fract(sin(n*91.345)*47453.5453);}
 float squares(vec2 p,float size){vec2 q=p/size,e=fwidth(q),d=abs(fract(q-.5)-.5)/max(e,vec2(1e-5));return (1.-smoothstep(.35,1.25,min(d.x,d.y)))*smoothstep(.45,.12,max(e.x,e.y));}
 float shadow(vec2 f){vec2 u=f/R*.5+.5;vec2 e=abs(f)/R;return mix(min(1.,texture(sh,u).r*1.12),1.,smoothstep(.85,1.,max(e.x,e.y)));}
@@ -39,7 +39,7 @@ float see(vec3 p,vec3 d){
 }
 void main(){
   vec3 v=normalize(P-E);
-  if(kind==1){float r=length(P.xy)/R;float a=.62*shadow(P.xy)*pow(smoothstep(1.2,.2,r),1.3);float g=squares(P.xy,.5)*.26*smoothstep(3.1,.9,r)*mix(.35,1.,shadow(P.xy));o=vec4(vec3(1.-exp(-a*1.05)+g)*vec3(1.,.996,.988),1.);return;}
+  if(kind==1){float r=length(P.xy)/R;float a=.62*shadow(P.xy)*pow(smoothstep(1.2,.2,r),1.3);float g=(squares(P.xy-F,.5)*.26+squares(P.xy-F,.1)*.05*smoothstep(1.5,.7,r))*smoothstep(3.1,.9,r)*mix(.35,1.,shadow(P.xy));o=vec4(vec3(1.-exp(-a*1.05)+g)*vec3(1.,.996,.988),1.);return;}
   vec3 n=normalize(N);if(dot(n,v)>0.)n=-n;vec3 t=normalize(T-n*dot(T,n)),b=cross(n,t);
   // a different start in every pixel turns the steps between the looks into an even tone
   float g=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));

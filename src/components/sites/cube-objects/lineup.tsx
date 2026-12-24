@@ -3,28 +3,25 @@ import Link from "next/link";
 import type { CSSProperties, MouseEvent, Ref } from "react";
 import { dictionary, paths, type Lang } from "./i18n";
 import { objectMaterial, objectName, objectSize, OBJECTS, type ObjectRecord } from "./objects";
-import { FLOOR, placeOf } from "./places";
+import { flat, FLOOR, lattice, placeOf, SQUARE } from "./places";
 import { ASSETS } from "./site";
 
 type Spot = [number, number];
 
-/** Space between a piece and its cage, and between the cage and the measurements, metres. */
-const AIR = 0.04;
+/** Space between a piece and its measurements, metres. */
 const OFF = 0.13;
 
-/** A point of the piece in the parallel view, metres from the middle of its footprint; down is positive. */
-const flat = (x: number, y: number, z: number): Spot => [
-  (x - y) * Math.SQRT1_2,
-  -(x + y) * Math.SQRT1_2 * 0.5 - z * 0.8660254,
-];
+/** The floor: squares of 50 cm, and ten to a metre between them. */
+const LINES = lattice(SQUARE);
+const FINE_LINES = lattice(SQUARE / 5, 5);
 
 const path = (...lines: Spot[][]) =>
   lines.map((line) => `M${line.map(([x, y]) => `${x.toFixed(4)} ${y.toFixed(4)}`).join("L")}`).join("");
 
-/** The cage behind and before the piece, and its three measurements. */
+/** The box of the piece on the floor, behind and before the picture, and its three measurements. */
 function lines(o: ObjectRecord) {
-  const [x0, y0] = [o.lo[0] - AIR, o.lo[1] - AIR];
-  const [x1, y1, top] = [o.hi[0] + AIR, o.hi[1] + AIR, o.hi[2] + AIR];
+  const [x0, y0] = o.lo;
+  const [x1, y1, top] = o.hi;
   const near = (z: number) => flat(x0, y0, z);
   const right = (z: number) => flat(x1, y0, z);
   const far = (z: number) => flat(x1, y1, z);
@@ -46,15 +43,17 @@ function lines(o: ObjectRecord) {
   });
   const slash = ([x, y]: Spot): Spot[] => [[x - 0.022, y + 0.022], [x + 0.022, y - 0.022]];
   return {
-    back: path([left(0), far(0), right(0)], [far(0), far(top)]),
-    front: path([left(0), near(0), right(0), right(top), far(top), left(top), left(0)], [left(top), near(top), right(top)], [near(0), near(top)]),
+    base: path([left(0), near(0), right(0), far(0), left(0)]),
+    sides: path([left(0), near(0), right(0)]),
+    back: path([far(0), far(top)]),
+    front: path([left(0), left(top), far(top), right(top), right(0)], [left(top), near(top), right(top)], [near(0), near(top)]),
     measured: path(...measures.flatMap(({ a, b }) => [[a, b], slash(a), slash(b)])),
     extended: path(...measures.flatMap(({ a, b, from }) => [[from[0], a], [from[1], b]])),
     labels: measures.map(({ mm, at }) => ({ mm, at })),
   };
 }
 
-const PIECES = OBJECTS.map((o) => ({ o, place: placeOf(o.id), ...lines(o) }));
+const PIECES = OBJECTS.map((o) => ({ o, place: placeOf(o), ...lines(o) }));
 
 /** Lengths in metres for cube.css, which knows how many pixels one takes. */
 const vars = (values: Record<string, number>) =>
@@ -77,11 +76,15 @@ export function Lineup({ lang, eager, onOpen, ref, hidden }: LineupProps) {
     <section ref={ref} className="co-list" aria-label={t.all} hidden={hidden}>
       <h1 className="co-sr">{t.allLabel}</h1>
       <div className="co-floor" style={vars({ "down-wide": FLOOR.wide.down, "down-narrow": FLOOR.narrow.down })}>
+        <svg className="co-lattice" viewBox="0 0 1 1" aria-hidden>
+          <path d={FINE_LINES} strokeOpacity={0.06} />
+          <path d={LINES} strokeOpacity={0.24} />
+        </svg>
         <svg className="co-tile" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden>
           <path d="M50 0L100 25L50 50L0 25Z" />
         </svg>
         <ol>
-          {PIECES.map(({ o, place, back, front, measured, extended, labels }, index) => (
+          {PIECES.map(({ o, place, base, sides, back, front, measured, extended, labels }, index) => (
             <li
               key={o.id}
               style={vars({
@@ -107,6 +110,9 @@ export function Lineup({ lang, eager, onOpen, ref, hidden }: LineupProps) {
               >
                 <span className="co-pic">
                   <i className="co-lamp" />
+                  <svg className="co-base" viewBox="0 0 1 1" aria-hidden>
+                    <path d={base} />
+                  </svg>
                   <svg className="co-cage" viewBox="0 0 1 1" aria-hidden>
                     <path d={back} />
                   </svg>
@@ -120,6 +126,9 @@ export function Lineup({ lang, eager, onOpen, ref, hidden }: LineupProps) {
                   />
                   <svg className="co-cage" viewBox="0 0 1 1" aria-hidden>
                     <path d={front} />
+                  </svg>
+                  <svg className="co-sides" viewBox="0 0 1 1" aria-hidden>
+                    <path d={sides} />
                   </svg>
                   <span className="co-measures" aria-hidden>
                     <svg viewBox="0 0 1 1">
