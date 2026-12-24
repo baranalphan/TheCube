@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { ArButton } from "./ar-button";
 import { dictionary, type Lang } from "./i18n";
 import { Lightbox } from "./lightbox";
 import { objectDescription, objectMaterial, objectName, type ObjectRecord } from "./objects";
@@ -57,9 +58,12 @@ export function Details({ lang, object, onQuote }: DetailsProps) {
           </ul>
         </section>
       )}
-      <button type="button" className="co-par" onClick={onQuote}>
-        {t.quote.title}
-      </button>
+      <div className="co-actions">
+        <button type="button" className="co-par" onClick={onQuote}>
+          {t.quote.title}
+        </button>
+        <ArButton lang={lang} object={object} />
+      </div>
       {open !== null && (
         <Lightbox
           lang={lang}

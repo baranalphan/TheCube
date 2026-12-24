@@ -414,8 +414,23 @@
   gap: 24px;
 }
 
-.co-details > .co-par {
-  align-self: flex-start;
+.co-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+}
+
+/* A code needs dark on light to be read. */
+.co-code {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.co-code div {
+  flex: none;
+  width: 132px;
+  background: #fff;
 }
 
 .co-details dl div {
@@ -767,6 +782,10 @@
 
   .co-head .co-wide {
     display: none;
+  }
+
+  .co-panel {
+    border-left: 0;
   }
 
   .co-foot .co-narrow {

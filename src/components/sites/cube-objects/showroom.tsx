@@ -3,6 +3,7 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { DETAILS_HASH } from "./ar-button";
 import { Details } from "./details";
 import { lineupCage, Stage, type StageEvents } from "./engine/stage";
 import type { Point } from "./engine/util";
@@ -104,7 +105,12 @@ export function Showroom({ lang }: { lang: Lang }) {
     });
     stage.current = instance;
     if (at.current >= 0) instance.show(at.current);
+    // A scanned code leads straight to the details.
+    const opening = requestAnimationFrame(() => {
+      if (at.current >= 0 && window.location.hash === DETAILS_HASH) setPanel(true);
+    });
     return () => {
+      cancelAnimationFrame(opening);
       stage.current = null;
       instance.dispose();
     };

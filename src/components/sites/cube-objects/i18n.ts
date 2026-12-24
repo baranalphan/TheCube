@@ -37,6 +37,10 @@ const en = {
     toOrder: "Made to order",
     photos: "Photographs",
   },
+  ar: {
+    open: "See it in your room",
+    scan: "Scan with your phone, then choose this button there to see the piece in your room at its true size.",
+  },
   quote: {
     title: "Request a quote",
     intro: "Every piece is made to order. Tell us what you have in mind and we reply by email with price, lead time and delivery.",
@@ -104,6 +108,10 @@ const tr: Dictionary = {
     production: "Üretim",
     toOrder: "Sipariş üzerine",
     photos: "Fotoğraflar",
+  },
+  ar: {
+    open: "Odanızda görün",
+    scan: "Telefonunuzla okutun ve orada aynı düğmeye dokunun. Parça odanızda gerçek boyutuyla görünür.",
   },
   quote: {
     title: "Teklif iste",
