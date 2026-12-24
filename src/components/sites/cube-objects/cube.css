@@ -338,6 +338,157 @@
   color: var(--dim);
 }
 
+/* The way to a quote: at the top on a wide page, beside the name on a phone. */
+.co-foot .co-narrow {
+  display: none;
+}
+
+/* ---- the panel */
+
+.co-panel {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 6;
+  width: min(440px, 100%);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 24px var(--side) 32px;
+  border-left: 1px solid #ffffff29;
+  background: #000;
+  visibility: hidden;
+  transform: translateX(100%);
+  transition:
+    transform 0.42s cubic-bezier(0.65, 0, 0.35, 1),
+    visibility 0s 0.42s;
+}
+
+.co-panel[data-open="true"] {
+  visibility: visible;
+  transform: none;
+  transition: transform 0.42s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.co-root .co-panel:focus-visible {
+  outline: 0;
+}
+
+.co-panel p {
+  color: var(--dim);
+}
+
+.co-panel .co-lead {
+  color: var(--ink);
+}
+
+.co-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.co-panel-head h2 {
+  font-size: clamp(20px, 1.7vw, 24px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+/* Beside a panel the controls step in from the right. */
+@media (min-width: 1280px) {
+  .co-foot .co-nav {
+    transition: transform 0.42s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  [data-panel="true"] .co-foot .co-nav {
+    transform: translateX(-440px);
+  }
+}
+
+/* ---- the quote form */
+
+.co-form,
+.co-sent {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.co-sent .co-par,
+.co-form > .co-par {
+  align-self: flex-start;
+}
+
+.co-field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.co-pair {
+  display: grid;
+  grid-template-columns: 1fr 88px;
+  gap: 18px;
+}
+
+.co-field label {
+  color: var(--dim);
+}
+
+/* 16px keeps a phone from zooming in on the field. */
+.co-field input,
+.co-field select,
+.co-field textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid #ffffff57;
+  border-radius: 0;
+  background: #000;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.co-field select {
+  appearance: none;
+  padding-right: 24px;
+  background: #000 right center / 14px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23ededea' stroke-width='1.5'%3E%3Cpath d='m2 5 5 5 5-5'/%3E%3C/svg%3E");
+}
+
+.co-field textarea {
+  resize: vertical;
+}
+
+.co-root .co-field :focus-visible {
+  outline: 0;
+  border-bottom-color: var(--ink);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.co-field [aria-invalid="true"] {
+  border-bottom: 2px solid var(--ink);
+}
+
+.co-wrong {
+  margin-top: 6px;
+}
+
+.co-trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.co-form .co-par:disabled {
+  color: var(--dim);
+  cursor: default;
+}
+
 /* ---- the line-up */
 
 .co-list {
@@ -518,6 +669,18 @@
 
   .co-foot h1 {
     margin: 10px 0 2px;
+  }
+
+  .co-head .co-wide {
+    display: none;
+  }
+
+  .co-foot .co-narrow {
+    position: absolute;
+    right: var(--side);
+    top: 24px;
+    display: inline-flex;
+    pointer-events: auto;
   }
 
   .co-nav {

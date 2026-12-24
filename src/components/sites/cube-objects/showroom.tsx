@@ -8,6 +8,8 @@ import type { Point } from "./engine/util";
 import { dictionary, otherLang, paths, type Lang } from "./i18n";
 import { Lineup } from "./lineup";
 import { indexFromPath, objectName, objectSize, OBJECTS } from "./objects";
+import { Panel } from "./panel";
+import { QuoteForm } from "./quote-form";
 import { SITE } from "./site";
 import "./cube.css";
 
@@ -38,6 +40,7 @@ export function Showroom({ lang }: { lang: Lang }) {
   const [view3d, setView3d] = useState<View3dState>("closed");
   const [person, setPerson] = useState(false);
   const [whole, setWhole] = useState(false);
+  const [panel, setPanel] = useState(false);
   const touch = useSyncExternalStore(
     watchPointer,
     () => window.matchMedia(COARSE).matches,
@@ -60,6 +63,7 @@ export function Showroom({ lang }: { lang: Lang }) {
         stage.current?.show(index, origin);
         return;
       }
+      setPanel(false);
       stage.current?.leave();
       requestAnimationFrame(() =>
         list.current?.querySelector<HTMLElement>(`[data-index="${last}"]`)?.focus({ preventScroll: true }),
@@ -109,24 +113,29 @@ export function Showroom({ lang }: { lang: Lang }) {
     return () => window.removeEventListener("popstate", onPop);
   }, [enter, lang]);
 
+  useEffect(() => {
+    if (stage.current) stage.current.panel = panel;
+  }, [panel]);
+
   const in3d = view3d === "open" || view3d === "loading";
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (at.current < 0 || e.altKey || e.metaKey || e.ctrlKey) return;
       if (e.key === "Escape") {
-        if (in3d) stage.current?.close3d();
+        if (panel) setPanel(false);
+        else if (in3d) stage.current?.close3d();
         else home();
         return;
       }
       const delta = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-      if (!delta) return;
+      if (!delta || (e.target instanceof Element && e.target.closest("input, select, textarea"))) return;
       e.preventDefault();
       step(delta);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [home, in3d, step]);
+  }, [home, in3d, panel, step]);
 
   const object = current < 0 ? null : OBJECTS[current];
   const before = OBJECTS[(current + OBJECTS.length - 1) % OBJECTS.length];
@@ -134,7 +143,7 @@ export function Showroom({ lang }: { lang: Lang }) {
   const other = otherLang(lang);
 
   return (
-    <div className="co-root" data-view={object ? "object" : "list"}>
+    <div className="co-root" data-view={object ? "object" : "list"} data-panel={panel}>
       <header className="co-head">
         <a
           className="co-logo"
@@ -158,6 +167,11 @@ export function Showroom({ lang }: { lang: Lang }) {
           >
             {other.toUpperCase()}
           </a>
+          {object && (
+            <button type="button" className="co-par co-wide" onClick={() => setPanel(true)}>
+              {t.quote.title}
+            </button>
+          )}
           {object && (
             <a
               className="co-par"
@@ -194,6 +208,9 @@ export function Showroom({ lang }: { lang: Lang }) {
               {in3d && <p className="co-facts">{touch ? t.dragTouch : t.dragMouse}</p>}
               {view3d === "failed" && <p className="co-facts">{t.no3d}</p>}
             </div>
+            <button type="button" className="co-par co-narrow" onClick={() => setPanel(true)}>
+              {t.quote.title}
+            </button>
             <div className="co-nav">
               {in3d && (
                 <button
@@ -254,6 +271,13 @@ export function Showroom({ lang }: { lang: Lang }) {
             enter(index, lineupCage(OBJECTS[index], width / (u1 - u0), left, top));
           }}
         />
+        <Panel lang={lang} open={panel} title={t.quote.title} onClose={() => setPanel(false)}>
+          <QuoteForm
+            lang={lang}
+            piece={object?.id ?? ""}
+            onPiece={(id) => step(OBJECTS.findIndex((o) => o.id === id) - at.current)}
+          />
+        </Panel>
       </main>
     </div>
   );
