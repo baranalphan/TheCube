@@ -295,7 +295,7 @@ export class View3d {
     const left = pose.x - middle[0] * k;
     const top = pose.y - middle[1] * k;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.renderer.draw(o, t, left, top, k, W, H, fine ? dpr : Math.min(dpr, 1.5) * this.quality, fine ? 26 : 9);
+    this.renderer.draw(o, t, left, top, k, W, H, fine ? dpr : Math.min(dpr, 1.5) * this.quality, fine ? 48 : 12);
     const at = (p: number[]): Point => {
       const q = t.to(p);
       return [left + q[0] * k, top + q[1] * k];

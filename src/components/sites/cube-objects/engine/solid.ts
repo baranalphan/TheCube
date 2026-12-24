@@ -5,7 +5,7 @@ import { FRAGMENT, VERTEX } from "./shaders";
 export interface ModelData {
   /** Triangle corners, in 0.1 mm. */
   p: number[];
-  /** Surface and brushing directions, × 100. */
+  /** Surface and grain directions, × 100. */
   n: number[];
   t: number[];
   /** Mirroring sheets: origin (3), length (3), half width (3), taper. Metres. */
@@ -55,7 +55,7 @@ const UNIFORMS = [
 
 type Uniform = (typeof UNIFORMS)[number];
 
-/** What the shader does beyond plain brushed steel. */
+/** What the shader does beyond plain satin steel. */
 const PLAIN = 0;
 const FLOOR = 1;
 const SPECIAL: Record<string, number> = { wardrobe: 2, "ping-pong-table": 3, "coffee-table": 4 };
@@ -115,7 +115,7 @@ export function turn(o: ObjectRecord, s: SolidPiece, yaw: number, tilt: number):
   };
 }
 
-/** Draws a piece as solid brushed steel, in the camera of its studio photo. */
+/** Draws a piece as solid satin steel, in the camera of its studio photo. */
 export class SolidRenderer {
   private readonly gl: WebGL2RenderingContext;
   private readonly program: WebGLProgram;
@@ -154,7 +154,7 @@ export class SolidRenderer {
 
   add(o: ObjectRecord, data: ModelData, shadow: HTMLImageElement) {
     const { gl } = this;
-    const G = data.R * 1.3;
+    const G = data.R * 3.2;
     const floor = [-G, -G, 0, G, -G, 0, G, G, 0, -G, -G, 0, G, G, 0, -G, G, 0];
     const texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -183,7 +183,7 @@ export class SolidRenderer {
 
   /**
    * Left, top and scale place the studio render on a page of W × H; quality is device pixels per
-   * CSS pixel and strands the number of looks each pixel takes along the brushing.
+   * CSS pixel and strands the number of looks each pixel takes at what it mirrors.
    */
   draw(o: ObjectRecord, t: Turn, left: number, top: number, scale: number, W: number, H: number, quality: number, strands: number) {
     const piece = this.pieces.get(o.id);
