@@ -1,5 +1,6 @@
 import type { ObjectRecord } from "../objects";
 import { ASSETS } from "../site";
+import { Floor } from "./floor";
 import { Prism } from "./prism";
 import { clamp, prefersStill, sleep, type Point } from "./util";
 import { View3d } from "./view3d";
@@ -9,7 +10,7 @@ const LIGHT_FRAMES = 5;
 const EDGE = 70;
 /** Far left of everything: the cut is away. */
 const AWAY = -1e4;
-const FOLLOW = 26;
+const FOLLOW = 48;
 const SWEEP = 5;
 /** Width of the panel at the right, and the page width from which the scene makes room for it. */
 const PANEL = 440;
@@ -65,6 +66,7 @@ export class Stage {
   readonly still = prefersStill();
   readonly prism = new Prism(this.still);
   readonly pieces: Piece[];
+  private readonly floor = new Floor();
   private readonly view: View3d;
   private readonly win = document.createElement("div");
   private readonly back = document.createElement("div");
@@ -126,7 +128,7 @@ export class Stage {
       if (state === "failed") this.stay3d = false;
       events.onView3d(state === "closed" && this.stay3d ? "loading" : state);
     });
-    scene.append(pictures, this.prism.el, this.win, this.line, this.view.canvas, this.view.dims);
+    scene.append(this.floor.el, pictures, this.prism.el, this.win, this.line, this.view.canvas, this.view.dims);
     this.measure();
     this.listen();
   }
@@ -159,6 +161,8 @@ export class Stage {
     const before = this.pieces[(index + count - 1) % count];
     const after = this.pieces[(index + 1) % count];
     const stays = () => visit === this.visit;
+    this.layFloor();
+    this.floor.on = true;
     this.prism.bright = true;
     this.prism.morph(o.cage, origin);
     if (!this.still) this.watch();
@@ -188,6 +192,7 @@ export class Stage {
     this.clear();
     this.at = -1;
     this.prism.bright = false;
+    this.floor.on = false;
     clearTimeout(this.timer);
   }
 
@@ -229,6 +234,16 @@ export class Stage {
     const width = this.panelOpen && this.W >= PANEL_ASIDE ? PANEL : 0;
     this.room = this.W - width;
     this.scene.style.transform = width ? `translate3d(${-width / 2}px,0,0)` : "";
+  }
+
+  /** The squares below the piece, and the scale of the rulers (rulers.tsx) at its middle. */
+  private layFloor() {
+    const o = this.current;
+    if (!o) return;
+    const { across, up } = this.floor.lay(o, o);
+    const root = this.scene.closest<HTMLElement>(".co-root");
+    root?.style.setProperty("--across", `${across.toFixed(2)}px`);
+    root?.style.setProperty("--up", `${up.toFixed(2)}px`);
   }
 
   // ---- where a piece stands. Every studio picture has its own camera, so prism, drawing and photo share it.
@@ -293,6 +308,7 @@ export class Stage {
     this.measure();
     const o = this.current;
     if (!o) return;
+    this.layFloor();
     this.prism.stand(o.cage);
     this.view.refit();
     if (this.cutX <= AWAY) return;
@@ -341,7 +357,7 @@ export class Stage {
     return o.photoReady;
   }
 
-  // ---- light through the strands: five ready pictures of one bolt, shown one after the other
+  // ---- light that climbs the lines of the drawing: five ready pictures, shown one after the other
 
   private loadLight(o: Piece): Promise<void> {
     if (o.lightReady) return o.lightReady;
@@ -402,8 +418,8 @@ export class Stage {
     requestAnimationFrame(look);
   }
 
-  // ---- the cut: a line that follows the pointer. Left of it the studio photo, right of it the drawing.
-  // Two boxes slide against each other, so the photo stands still while its edge moves.
+  // ---- the cut: a line that follows the pointer. Left of it the dark studio of the photo, right of it
+  // the drawing on its floor. Two boxes slide against each other, so the photo stands still while its edge moves.
 
   private putCut() {
     const o = this.current;
@@ -412,10 +428,13 @@ export class Stage {
     const x = Math.round(clamp(this.cutX, -W, 2 * W));
     const fadeIn = clamp((x - o.x0) / EDGE, 0, 1);
     const fadeOut = clamp((o.x1 - x) / EDGE, 0, 1);
-    this.win.style.transform = `translate3d(${x - W}px,0,0)`;
-    this.back.style.transform = `translate3d(${W - x}px,0,0)`;
+    // Behind the last bit of the photo the studio takes the rest of the page as well.
+    const edge = Math.round(x + (W - Math.min(x, W)) * (1 - fadeOut) ** 3);
+    this.win.style.transform = `translate3d(${edge - W}px,0,0)`;
+    this.back.style.transform = `translate3d(${W - edge}px,0,0)`;
     this.line.style.transform = `translate3d(${x - 60}px,0,0)`;
-    o.photo.style.opacity = String(fadeIn);
+    o.photo.style.opacity = "1";
+    this.win.style.opacity = String(fadeIn);
     this.line.style.opacity = String(Math.min(fadeIn, fadeOut));
   }
 
@@ -450,6 +469,7 @@ export class Stage {
   private dropCut() {
     this.goal = this.cutX = AWAY;
     this.line.style.opacity = "0";
+    this.win.style.opacity = "0";
     this.events.onWhole(false);
     const photo = this.current?.photo;
     if (photo) photo.style.opacity = "0";

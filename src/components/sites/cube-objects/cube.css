@@ -1,5 +1,5 @@
 /*
- * Cube Objects: black, white and brushed steel. One typeface, no colour, no round corners.
+ * Cube Objects: a black floor of squares, white lines and satin steel. One typeface, no colour, no round corners.
  * Only `transform` and `opacity` may move: no animated filter, mask, clip-path or shadow.
  */
 .co-body {
@@ -10,9 +10,13 @@
   --ink: #ededea;
   --dim: #a3a3a0;
   --side: clamp(20px, 2.4vw, 36px);
+  /* Pixels per metre in the line-up, for the pieces, the floor and the rulers alike (places.ts). */
+  --s: clamp(100px, (100vw - 2 * var(--side)) / 5.9, 300px);
   position: fixed;
   inset: 0;
   overflow: hidden;
+  /* The rulers reach far past the page, which must not become a place to scroll to. */
+  overflow: clip;
   background: #000;
   color: var(--ink);
   font: 400 13px/1.5 var(--font-red-hat-mono), ui-monospace, Menlo, monospace;
@@ -42,7 +46,20 @@
 
 /* ---- the scene, filled by engine/stage.ts */
 
+.co-squares {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+
+.co-squares.is-on {
+  opacity: 1;
+  transition: opacity 0.6s;
+}
+
 .co-scene,
+.co-squares,
 .co-pictures,
 .co-prism,
 .co-win,
@@ -60,6 +77,8 @@
 
 .co-win {
   overflow: hidden;
+  background: #000;
+  opacity: 0;
 }
 
 .co-win,
@@ -619,38 +638,63 @@
   cursor: default;
 }
 
-/* ---- the line-up */
+/* ---- the line-up: one floor of squares, seen from above at an angle that keeps every length true */
 
 .co-list {
-  /* Pixels per metre, for the pieces and the scale line alike; --wide comes from lineup.tsx. */
-  --s: var(--wide);
   position: absolute;
   inset: 0;
   z-index: 4;
-  display: flex;
-  flex-direction: column;
   overflow: hidden auto;
-  padding: 92px var(--side) 0;
+  scroll-padding: 110px 0 96px;
   background: #000;
 }
 
-.co-rows {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: space-evenly;
-  gap: 18px;
-  min-height: max-content;
+.co-floor {
+  /* The squares, the fine lines between them, and darkness at both sides. */
+  --square: calc(var(--s) * 0.70710678);
+  position: relative;
+  isolation: isolate;
+  height: calc(var(--down-wide) * var(--s));
+  overflow: hidden;
+  overflow: clip;
+  background:
+    linear-gradient(90deg, #000, #0000 14%, #0000 86%, #000),
+    calc(50% + var(--square) / 2) 0 / var(--square) calc(var(--square) / 2)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50' preserveAspectRatio='none'%3E%3Cpath d='M-10-5L110 55M-10 55L110-5M-10 5L10-5M90-5L110 5M-10 45L10 55M90 55L110 45' fill='none' stroke='%23fff' stroke-opacity='.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"),
+    calc(50% + var(--square) / 10) 0 / calc(var(--square) / 5) calc(var(--square) / 10)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50' preserveAspectRatio='none'%3E%3Cpath d='M-10-5L110 55M-10 55L110-5' fill='none' stroke='%23fff' stroke-opacity='.045' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 }
 
-.co-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 18px;
+/* The square below the pointer, moved by rulers.tsx. */
+.co-tile {
+  position: absolute;
+  left: calc(50% - var(--square) / 2);
+  top: 0;
+  width: var(--square);
+  height: calc(var(--square) / 2);
+  opacity: 0;
+  transition: opacity 0.2s;
+  will-change: transform;
 }
 
-.co-row a {
+.co-tile path {
+  fill: #ffffff24;
+}
+
+[data-cross] .co-tile {
+  opacity: 1;
+}
+
+.co-floor li {
+  position: absolute;
+  left: calc(50% + var(--wide-x) * var(--s));
+  top: calc(var(--wide-y) * var(--s));
+}
+
+.co-floor a {
+  position: absolute;
+  left: calc(var(--left) * var(--s));
+  top: calc(var(--up) * var(--s) * -1);
   display: block;
 }
 
@@ -659,11 +703,11 @@
   display: block;
   width: calc(var(--w) * var(--s));
   height: calc(var(--h) * var(--s));
-  margin: 0 auto;
 }
 
 .co-pic img {
   position: absolute;
+  z-index: 1;
   left: 0;
   top: 0;
   width: 100%;
@@ -672,7 +716,7 @@
   transition: opacity 0.3s;
 }
 
-/* The drawing glows a little past the piece. */
+/* The drawing comes with the shadow around the piece. */
 .co-pic .co-drawn {
   --m: calc(var(--margin) * var(--s));
   left: calc(-1 * var(--m));
@@ -685,21 +729,84 @@
   opacity: 0;
 }
 
+.co-lamp {
+  --r: calc((var(--w) + 1.5) * var(--s));
+  position: absolute;
+  z-index: -1;
+  left: calc(var(--left) * var(--s) * -1 - var(--r) / 2);
+  top: calc(var(--up) * var(--s) - var(--r) / 4);
+  width: var(--r);
+  height: calc(var(--r) / 2);
+  background: radial-gradient(closest-side, #ffffff2b, #ffffff12 45%, #fff0);
+  pointer-events: none;
+}
+
+/* Drawn in metres from the middle of the piece. */
+.co-pic svg {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--left) * var(--s) * -1);
+  top: calc(var(--up) * var(--s));
+  width: var(--s);
+  height: var(--s);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.co-pic path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.co-cage {
+  opacity: 0.26;
+  transition: opacity 0.3s;
+}
+
+.co-measures {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.co-measures .co-extended {
+  stroke-opacity: 0.4;
+}
+
+.co-measures small {
+  position: absolute;
+  z-index: 1;
+  left: calc((var(--x) - var(--left)) * var(--s));
+  top: calc((var(--y) + var(--up)) * var(--s));
+  padding: 0 5px;
+  background: #000;
+  font-size: 12px;
+  line-height: 18px;
+  transform: translate(-50%, -50%);
+}
+
 @media (hover: hover) {
-  .co-row a:hover .co-drawn {
+  .co-floor a:hover .co-drawn {
     opacity: 0;
   }
 
-  .co-row a:hover .co-steeled {
+  .co-floor a:hover .co-steeled,
+  .co-floor a:hover .co-measures {
     opacity: 1;
+  }
+
+  .co-floor a:hover .co-cage {
+    opacity: 0.6;
   }
 }
 
-.co-row a:focus-visible .co-drawn {
+.co-floor a:focus-visible .co-drawn {
   opacity: 0;
 }
 
-.co-row a:focus-visible .co-steeled {
+.co-floor a:focus-visible .co-steeled,
+.co-floor a:focus-visible .co-measures {
   opacity: 1;
 }
 
@@ -712,7 +819,7 @@
 }
 
 .co-name {
-  margin-top: 12px;
+  margin-top: 22px;
   font-size: 15px;
   font-weight: 500;
 }
@@ -722,11 +829,15 @@
 }
 
 .co-ground {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  padding: 18px 0 24px;
+  padding: 30px var(--side) 22px;
+  background: linear-gradient(#0000, #000 55%);
   color: var(--dim);
 }
 
@@ -742,6 +853,124 @@
   height: 9px;
   border: 1px solid var(--ink);
   border-top: 0;
+}
+
+/* ---- the rulers that follow the mouse */
+
+.co-cross {
+  --along: var(--across, 200px);
+  --above: var(--up, 200px);
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transition: opacity 0.16s;
+  pointer-events: none;
+  will-change: transform;
+}
+
+[data-view="list"] .co-cross {
+  --along: var(--s);
+  --above: calc(var(--s) * 0.8660254);
+}
+
+[data-cross] .co-cross {
+  opacity: 1;
+}
+
+/* Ten metres to each side of the pointer: long marks at 1 m, shorter at 50 cm, short at 10 cm. */
+.co-rule {
+  --m: var(--along);
+  --to: 90deg;
+  position: absolute;
+  color: #ffffffa6;
+}
+
+.co-rule-x {
+  left: calc(var(--m) * -10);
+  top: 0;
+  width: calc(var(--m) * 20);
+  height: 13px;
+  background:
+    linear-gradient(currentcolor, currentcolor) 0 0 / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, currentcolor 0 1px, #0000 1px var(--m)) 0 0 / 100% 13px no-repeat,
+    repeating-linear-gradient(90deg, currentcolor 0 1px, #0000 1px calc(var(--m) / 2)) 0 0 / 100% 9px no-repeat,
+    repeating-linear-gradient(90deg, currentcolor 0 1px, #0000 1px calc(var(--m) / 10)) 0 0 / 100% 5px no-repeat;
+}
+
+.co-rule-y {
+  --m: var(--above);
+  left: 0;
+  top: calc(var(--m) * -10);
+  width: 13px;
+  height: calc(var(--m) * 20);
+  background:
+    linear-gradient(currentcolor, currentcolor) 0 0 / 1px 100% no-repeat,
+    repeating-linear-gradient(currentcolor 0 1px, #0000 1px var(--m)) 0 0 / 13px 100% no-repeat,
+    repeating-linear-gradient(currentcolor 0 1px, #0000 1px calc(var(--m) / 2)) 0 0 / 9px 100% no-repeat,
+    repeating-linear-gradient(currentcolor 0 1px, #0000 1px calc(var(--m) / 10)) 0 0 / 5px 100% no-repeat;
+}
+
+.co-rule small {
+  position: absolute;
+  font-size: 10px;
+  line-height: 12px;
+}
+
+.co-rule-x small {
+  top: 15px;
+  transform: translateX(-50%);
+}
+
+.co-rule-y small {
+  left: 17px;
+  transform: translateY(-50%);
+}
+
+/* The box at the crossing opens over a piece that can be chosen. */
+.co-cross > i {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  width: 17px;
+  height: 17px;
+  border: 1px solid #fff;
+  transform: scale(0.6);
+  transition: transform 0.16s;
+}
+
+.co-cross.is-near > i {
+  transform: scale(1.5);
+}
+
+.co-cross p {
+  position: absolute;
+  left: 24px;
+  bottom: 12px;
+  padding: 0 5px;
+  background: #000;
+  font-size: 11px;
+  line-height: 15px;
+  white-space: pre;
+}
+
+/* Beside a single piece the scale changes with the distance, so the marks stand without figures. */
+[data-view="object"] .co-cross :is(small, p) {
+  display: none;
+}
+
+/* Over the photo the cut is the upright ruler. */
+.co-touch.is-over ~ .co-cross .co-rule-y,
+.co-touch.is-3d ~ .co-cross {
+  opacity: 0;
+}
+
+/* The cross takes the place of the arrow, as soon as it is there. */
+[data-cross] .co-list,
+[data-cross] .co-floor a,
+[data-cross] .co-touch:not(.is-3d) {
+  cursor: none;
 }
 
 .co-link,
@@ -875,25 +1104,26 @@
   }
 }
 
-@media (max-width: 900px) {
-  .co-list {
-    --s: min(190px, (100vw - 2 * var(--side)) / 3.1);
-  }
-
-  .co-rows {
-    flex-flow: row wrap;
-    align-content: flex-start;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 30px 16px;
-  }
-
-  .co-row {
-    display: contents;
-  }
-
-  .co-row .co-dim {
+/* On a small phone held sideways the sizes would run into the next piece. */
+@media (min-width: 601px) and (max-width: 760px) and (orientation: landscape) {
+  .co-floor .co-dim {
     display: none;
+  }
+}
+
+/* Two pieces side by side on a page that is held upright. */
+@media (max-width: 900px) and (orientation: portrait), (max-width: 600px) {
+  .co-root {
+    --s: calc((100vw - 2 * var(--side)) / 3.15);
+  }
+
+  .co-floor {
+    height: calc(var(--down-narrow) * var(--s));
+  }
+
+  .co-floor li {
+    left: calc(50% + var(--narrow-x) * var(--s));
+    top: calc(var(--narrow-y) * var(--s));
   }
 }
 

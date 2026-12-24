@@ -13,6 +13,7 @@ import { Lineup } from "./lineup";
 import { indexFromPath, objectName, objectSize, OBJECTS } from "./objects";
 import { Panel } from "./panel";
 import { QuoteForm } from "./quote-form";
+import { Rulers } from "./rulers";
 import { SITE } from "./site";
 import "./cube.css";
 
@@ -69,9 +70,11 @@ export function Showroom({ lang }: { lang: Lang }) {
       }
       setPanel(false);
       stage.current?.leave();
-      requestAnimationFrame(() =>
-        list.current?.querySelector<HTMLElement>(`[data-index="${last}"]`)?.focus({ preventScroll: true }),
-      );
+      requestAnimationFrame(() => {
+        const piece = list.current?.querySelector<HTMLElement>(`[data-index="${last}"]`);
+        piece?.focus({ preventScroll: true });
+        piece?.scrollIntoView({ block: "nearest" });
+      });
     },
     [lang, t],
   );
@@ -297,6 +300,7 @@ export function Showroom({ lang }: { lang: Lang }) {
             enter(index, lineupCage(OBJECTS[index], width / (u1 - u0), left, top));
           }}
         />
+        <Rulers list={list} />
         {object && (
           <Panel
             lang={lang}
