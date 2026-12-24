@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { DETAILS_HASH } from "./ar-button";
 import { Details } from "./details";
-import { lineupCage, Stage, type StageEvents } from "./engine/stage";
+import { Stage, type StageEvents } from "./engine/stage";
 import type { Point } from "./engine/util";
 import { dictionary, otherLang, paths, type Lang } from "./i18n";
 import { Lineup } from "./lineup";
@@ -40,11 +40,11 @@ export function Showroom({ lang }: { lang: Lang }) {
   const t = dictionary(lang);
   const pathname = usePathname();
   const [current, setCurrent] = useState(() => indexFromPath(pathname));
-  const [startsWithList] = useState(current < 0);
   const [view3d, setView3d] = useState<View3dState>("closed");
   const [person, setPerson] = useState(false);
   const [whole, setWhole] = useState(false);
   const [panel, setPanel] = useState(false);
+  const [index, setIndex] = useState(false);
   const [content, setContent] = useState<"details" | "quote">("details");
   const touch = useSyncExternalStore(
     watchPointer,
@@ -57,12 +57,16 @@ export function Showroom({ lang }: { lang: Lang }) {
   const stage = useRef<Stage | null>(null);
   /** The piece on show, known at once; `current` follows with the next render. */
   const at = useRef(current);
+  /** The piece the visitor comes back from. */
+  const from = useRef(-1);
 
   const enter = useCallback(
     (index: number, origin?: Point[]) => {
       const last = at.current;
       at.current = index;
+      from.current = last;
       setCurrent(index);
+      setIndex(false);
       document.title = index < 0 ? t.homeTitle : `${objectName(OBJECTS[index], lang)} | ${SITE.name}`;
       if (index >= 0) {
         stage.current?.show(index, origin);
@@ -70,11 +74,9 @@ export function Showroom({ lang }: { lang: Lang }) {
       }
       setPanel(false);
       stage.current?.leave();
-      requestAnimationFrame(() => {
-        const piece = list.current?.querySelector<HTMLElement>(`[data-index="${last}"]`);
-        piece?.focus({ preventScroll: true });
-        piece?.scrollIntoView({ block: "nearest" });
-      });
+      requestAnimationFrame(() =>
+        list.current?.querySelector<HTMLElement>(`[data-index="${last}"]`)?.focus({ preventScroll: true }),
+      );
     },
     [lang, t],
   );
@@ -138,6 +140,7 @@ export function Showroom({ lang }: { lang: Lang }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && at.current < 0) setIndex(false);
       if (at.current < 0 || e.altKey || e.metaKey || e.ctrlKey) return;
       // An open photo has the keys to itself.
       if (e.target instanceof Element && e.target.closest("dialog")) return;
@@ -187,9 +190,14 @@ export function Showroom({ lang }: { lang: Lang }) {
             {other.toUpperCase()}
           </a>
           {!object && (
-            <Link className="co-par" href={paths.about(lang)}>
+            <Link className="co-par co-wide" href={paths.about(lang)}>
               {t.about.title}
             </Link>
+          )}
+          {!object && (
+            <button type="button" className="co-par" aria-expanded={index} onClick={() => setIndex(!index)}>
+              {t.index}
+            </button>
           )}
           {object && (
             <button type="button" className="co-par co-wide" onClick={() => openPanel("quote")}>
@@ -289,18 +297,18 @@ export function Showroom({ lang }: { lang: Lang }) {
         <Lineup
           ref={list}
           lang={lang}
-          eager={startsWithList}
           hidden={!!object}
-          onOpen={(index, picture, e) => {
+          from={from}
+          index={index}
+          onCloseIndex={() => setIndex(false)}
+          onOpen={(piece, origin, e) => {
             if (!isPlain(e)) return;
             e.preventDefault();
-            const { left, top, width } = picture.getBoundingClientRect();
-            const [u0, u1] = OBJECTS[index].iso;
-            window.history.pushState(null, "", paths.object(lang, OBJECTS[index].id));
-            enter(index, lineupCage(OBJECTS[index], width / (u1 - u0), left, top));
+            window.history.pushState(null, "", paths.object(lang, OBJECTS[piece].id));
+            enter(piece, origin);
           }}
         />
-        <Rulers list={list} />
+        <Rulers />
         {object && (
           <Panel
             lang={lang}

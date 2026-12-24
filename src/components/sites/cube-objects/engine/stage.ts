@@ -44,17 +44,6 @@ export interface StageEvents {
   onView3d(state: "closed" | "loading" | "open" | "failed"): void;
 }
 
-/** The eight corners of a piece in the line-up, whose picture starts at (left, top) with `s` px per metre. */
-export function lineupCage(o: ObjectRecord, s: number, left: number, top: number): Point[] {
-  const [u0, , , v1] = o.iso;
-  const [X, Y, Z] = o.hi;
-  const at = (x: number, y: number, z: number): Point => [
-    left + ((x - y) * Math.SQRT1_2 - u0) * s,
-    top + (v1 - (x + y) * Math.SQRT1_2 * 0.5 - z * 0.8660254) * s,
-  ];
-  return [0, Z].flatMap((z) => [at(-X, -Y, z), at(X, -Y, z), at(X, Y, z), at(-X, Y, z)]);
-}
-
 /**
  * The page of one piece. Nothing here is drawn while you look at it: every piece is a finished
  * picture, and the browser only fades pictures and moves twelve thin lines. Keep it that way,

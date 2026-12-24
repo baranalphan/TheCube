@@ -1,6 +1,6 @@
 /**
  * Draws every piece from its measured model: matt faces under a soft lamp, sharp edges and a fine
- * square mesh, one square to 10 cm. Makes the pictures in index/, steel/ and light/, and writes
+ * square mesh, one square to 10 cm. Makes the pictures in index/, lit/, steel/ and light/, and writes
  * their place into objects.json. Run it again when the designer sends new models:
  *
  *   node scripts/cube-objects-drawings.mjs [id ...]
@@ -28,6 +28,7 @@ const SMALL = 800;
 const ROOM = 150;
 const LIGHT_FRAMES = 5;
 const LIGHT = 760;
+const LIT = 300;
 const RAYS = 128;
 
 /** Whether a sheet stands in the way of a ray. */
@@ -285,11 +286,15 @@ function draw(model, view, camera, shade) {
 }
 
 /** Light that climbs the lines of the drawing, one height per frame. */
-function climb(view, frame, top) {
-  const { width, height, seen, set, lines } = view;
+function climbing(frame, top) {
   const middle = ((frame + 0.5) / LIGHT_FRAMES) * top * 1.1 - 0.05 * top;
   const wide = (top / LIGHT_FRAMES) * 0.95 + 0.03;
-  const band = (z) => Math.exp(-(((z - middle) / wide) ** 2) * 2);
+  return (z) => Math.exp(-(((z - middle) / wide) ** 2) * 2);
+}
+
+/** Only the light in the lines, as strong at each height as `band` says. */
+function shine(view, band) {
+  const { width, height, seen, set, lines } = view;
   const { A } = collect(view, (x, y, at) => {
     let v = lines.cover[at] * band(lines.level[at]);
     if (seen[at] >= 0) {
@@ -337,6 +342,10 @@ async function make(o, data) {
   const flat = flatCamera(o, SCALE, MARGIN);
   await webp(draw(model, trace(model, flat, hole), flat, shade), 86, `index/${o.id}`);
 
+  // The same piece struck by lightning: every line alight.
+  const lit = flatCamera(o, LIT, MARGIN);
+  await webp(shine(trace(model, lit, hole), () => 1), 62, `lit/${o.id}`);
+
   rule(model, nearCorner(o));
   const [x0, y0, x1, y1] = o.box;
   const crop = [x0 - ROOM, y0 - ROOM, x1 - x0 + 2 * ROOM, y1 - y0 + 2 * ROOM].map((v) => Math.round(v * 10) / 10);
@@ -346,7 +355,7 @@ async function make(o, data) {
   await webp(sharp(large).resize(SMALL), 84, `steel/${o.id}-s`);
   const small = studioCamera(o, crop, LIGHT / Math.max(crop[2], crop[3]));
   const view = trace(model, small, hole);
-  for (let i = 0; i < LIGHT_FRAMES; i++) await webp(climb(view, i, o.hi[2]), 60, `light/${o.id}-${i}`);
+  for (let i = 0; i < LIGHT_FRAMES; i++) await webp(shine(view, climbing(i, o.hi[2])), 60, `light/${o.id}-${i}`);
   return { id: o.id, crop, margin: MARGIN };
 }
 
@@ -354,7 +363,7 @@ if (isMainThread) {
   const records = JSON.parse(await readFile(RECORDS, "utf8"));
   const only = process.argv.slice(2);
   const queue = records.filter((o) => !only.length || only.includes(o.id));
-  for (const folder of ["index", "steel", "light"]) await mkdir(`${ROOT}/${folder}`, { recursive: true });
+  for (const folder of ["index", "lit", "steel", "light"]) await mkdir(`${ROOT}/${folder}`, { recursive: true });
   const next = async () => {
     for (let o = queue.shift(); o; o = queue.shift()) {
       const made = await new Promise((resolve, reject) => {

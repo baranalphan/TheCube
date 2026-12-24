@@ -10,8 +10,8 @@
   --ink: #ededea;
   --dim: #a3a3a0;
   --side: clamp(20px, 2.4vw, 36px);
-  /* Pixels per metre in the line-up, for the pieces, the floor and the rulers alike (places.ts). */
-  --s: clamp(100px, (100vw - 2 * var(--side)) / 5.9, 300px);
+  /* Pixels per metre on the floor of the first page (places.ts). */
+  --s: max(104px, min(100vw / 8.4, 100svh / 4.6));
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -317,7 +317,6 @@
 }
 
 /* Pages that scroll fade out below it. */
-[data-view="list"] .co-head,
 .co-page .co-head {
   background: linear-gradient(#000 76%, #0000);
 }
@@ -660,251 +659,395 @@
   cursor: default;
 }
 
-/* ---- the line-up: one floor of squares, seen from above at an angle that keeps every length true */
+/* ---- the first page: one endless floor of squares, seen from above at an angle that keeps every length true.
+   engine/field.ts slides the floor and the pieces as two finished layers and draws the lightning between them. */
 
 .co-list {
   position: absolute;
   inset: 0;
   z-index: 4;
-  overflow: hidden auto;
-  scroll-padding: 110px 0 96px;
-  background: #000;
-}
-
-.co-floor {
-  --square: calc(var(--s) * 0.70710678);
-  position: relative;
-  isolation: isolate;
-  height: calc(var(--down-wide) * var(--s));
   overflow: hidden;
   overflow: clip;
+  background: #000;
+  touch-action: none;
+  user-select: none;
 }
 
-/* Drawn in metres from the top middle of the floor, as the pieces are placed. */
-.co-lattice {
+/* The crosshair takes the place of the arrow. */
+.co-list[data-aim],
+.co-list[data-aim] .co-thing a {
+  cursor: none;
+}
+
+.co-ground,
+.co-things {
   position: absolute;
-  z-index: -3;
-  left: 50%;
+  left: 0;
   top: 0;
-  width: var(--s);
-  height: var(--s);
-  overflow: visible;
-}
-
-.co-lattice path {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
-}
-
-/* Darkness at both sides. */
-.co-floor::after {
-  content: "";
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  background: linear-gradient(90deg, #000, #0000 14%, #0000 86%, #000);
-}
-
-/* The square below the pointer, moved by rulers.tsx. */
-.co-tile {
-  position: absolute;
-  left: calc(50% - var(--square) / 2);
-  top: 0;
-  width: var(--square);
-  height: calc(var(--square) / 2);
-  opacity: 0;
-  transition: opacity 0.2s;
+  width: 0;
+  height: 0;
+  transform: translate(calc(50vw - var(--mid-x) * var(--s)), calc(50svh - var(--mid-y) * var(--s)));
   will-change: transform;
 }
 
-.co-tile path {
-  fill: #ffffff24;
-}
-
-[data-cross] .co-tile {
-  opacity: 1;
-}
-
-.co-floor li {
+.co-list svg {
   position: absolute;
-  left: calc(50% + var(--wide-x) * var(--s));
-  top: calc(var(--wide-y) * var(--s));
-}
-
-.co-floor a {
-  position: absolute;
-  left: calc(var(--left) * var(--s));
-  top: calc(var(--up) * var(--s) * -1);
-  display: block;
-}
-
-.co-pic {
-  position: relative;
-  display: block;
-  width: calc(var(--w) * var(--s));
-  height: calc(var(--h) * var(--s));
-}
-
-.co-pic img {
-  position: absolute;
-  z-index: 1;
   left: 0;
   top: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  transition: opacity 0.3s;
-}
-
-/* The drawing comes with the shadow around the piece. */
-.co-pic .co-drawn {
-  --m: calc(var(--margin) * var(--s));
-  left: calc(-1 * var(--m));
-  top: calc(-1 * var(--m));
-  width: calc(100% + 2 * var(--m));
-  height: calc(100% + 2 * var(--m));
-}
-
-.co-pic .co-steeled {
-  opacity: 0;
-}
-
-.co-lamp {
-  --r: calc((var(--w) + 1.5) * var(--s));
-  position: absolute;
-  z-index: -1;
-  left: calc(var(--left) * var(--s) * -1 - var(--r) / 2);
-  top: calc(var(--up) * var(--s) - var(--r) / 4);
-  width: var(--r);
-  height: calc(var(--r) / 2);
-  background: radial-gradient(closest-side, #ffffff2b, #ffffff12 45%, #fff0);
-  pointer-events: none;
-}
-
-/* Drawn in metres from the middle of the piece. */
-.co-pic svg {
-  position: absolute;
-  z-index: 1;
-  left: calc(var(--left) * var(--s) * -1);
-  top: calc(var(--up) * var(--s));
   width: var(--s);
   height: var(--s);
   overflow: visible;
   pointer-events: none;
 }
 
-.co-pic path {
-  fill: none;
+.co-list path:not([stroke]) {
   stroke: #fff;
+}
+
+.co-list path {
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
 
-/* The footprint, on the lines of the floor. */
-.co-pic .co-base path {
-  fill: #ffffff14;
-  stroke-opacity: 0.5;
+.co-list path:not([fill]) {
+  fill: none;
 }
 
-.co-sides {
-  opacity: 0.8;
-}
-
-.co-cage {
-  opacity: 0.26;
-  transition: opacity 0.3s;
-}
-
-.co-measures {
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.co-measures .co-extended {
-  stroke-opacity: 0.4;
-}
-
-.co-measures small {
+.co-storm,
+.co-veil {
   position: absolute;
-  z-index: 1;
-  left: calc((var(--x) - var(--left)) * var(--s));
-  top: calc((var(--y) + var(--up)) * var(--s));
-  padding: 0 5px;
-  background: #000;
-  font-size: 12px;
-  line-height: 18px;
-  transform: translate(-50%, -50%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
-@media (hover: hover) {
-  .co-floor a:hover .co-drawn {
-    opacity: 0;
-  }
+.co-veil {
+  z-index: 1;
+  background: radial-gradient(ellipse 75% 75% at 50% 52%, #0000 45%, #000 100%);
+}
 
-  .co-floor a:hover .co-steeled,
-  .co-floor a:hover .co-measures {
+/* Everything of a piece is placed in metres from the middle of its cage's foot. */
+.co-thing {
+  position: absolute;
+  left: calc(var(--x) * var(--s));
+  top: calc(var(--y) * var(--s));
+  opacity: 0;
+  transition: opacity 0.45s;
+  /* Lit by its bolt; if none comes, by itself. */
+  animation: co-born 0.45s 3.6s forwards;
+}
+
+.co-thing:first-child,
+.co-thing.is-born {
+  opacity: 1;
+  animation: none;
+}
+
+@keyframes co-born {
+  to {
     opacity: 1;
   }
-
-  .co-floor a:hover .co-cage {
-    opacity: 0.6;
-  }
 }
 
-.co-floor a:focus-visible .co-drawn {
+.co-thing > :not(a) {
+  pointer-events: none;
+}
+
+.co-thing img {
+  position: absolute;
+  max-width: none;
+}
+
+/* The drawing comes with the shadow around the piece. */
+.co-thing .co-drawn {
+  left: calc((var(--left) - var(--margin)) * var(--s));
+  top: calc((var(--up) + var(--margin)) * var(--s) * -1);
+  width: calc((var(--w) + 2 * var(--margin)) * var(--s));
+  height: calc((var(--h) + 2 * var(--margin)) * var(--s));
+}
+
+/* The steel shows up to a plane that climbs through the cage: a box with the shape of that plane
+   as its roof goes up, while the picture in it goes down as much and so stands still. */
+.co-steel-box {
+  position: absolute;
+  left: calc(var(--wide) * var(--s) / -2);
+  top: calc((var(--foot) + var(--rise)) * var(--s) * -1);
+  width: calc(var(--wide) * var(--s));
+  height: calc(var(--high) * var(--s));
+  overflow: hidden;
+  clip-path: polygon(var(--roof), 100% 100%, 0 100%);
+  visibility: hidden;
+  transform: translateY(calc(var(--rise) * var(--s)));
+}
+
+.co-thing .co-steeled {
+  left: calc((var(--left) + var(--wide) / 2) * var(--s));
+  top: calc((var(--foot) + var(--rise) - var(--up)) * var(--s));
+  width: calc(var(--w) * var(--s));
+  height: calc(var(--h) * var(--s));
+  transform: translateY(calc(var(--rise) * var(--s) * -1));
+}
+
+.co-list .co-plane {
   opacity: 0;
 }
 
-.co-floor a:focus-visible .co-steeled,
-.co-floor a:focus-visible .co-measures {
+.co-steel-box,
+.co-thing .co-steeled,
+.co-list .co-plane {
+  transition: transform 0.45s linear;
+}
+
+.is-on .co-steel-box,
+.is-on .co-steeled,
+.is-on .co-plane {
+  transition-duration: 0.87s;
+}
+
+.is-on .co-steel-box,
+.co-thing.is-on .co-steeled {
+  transform: none;
+}
+
+.is-on .co-plane {
+  transform: translateY(calc(var(--rise) * var(--s) * -1));
+}
+
+.is-on .co-steel-box,
+.is-moving .co-steel-box {
+  visibility: visible;
+}
+
+.co-list .is-moving .co-plane {
   opacity: 1;
 }
 
-.co-name,
-.co-dim {
-  position: relative;
-  z-index: 1;
-  display: block;
-  white-space: nowrap;
+.co-list .co-plane-glow {
+  stroke-width: 9px;
+  stroke-opacity: 0.2;
 }
 
-.co-name {
-  margin-top: 22px;
-  font-size: 15px;
+.co-around,
+.co-walls,
+.co-cage {
+  transition: opacity 0.3s;
+}
+
+.co-around {
+  opacity: 0.6;
+}
+
+.co-walls {
+  opacity: 0.05;
+}
+
+.co-cage {
+  opacity: 0.3;
+}
+
+.is-on .co-around {
+  opacity: 1;
+}
+
+.is-on .co-walls {
+  opacity: 0.2;
+}
+
+.is-on .co-cage {
+  opacity: 0.8;
+}
+
+.co-flash {
+  opacity: 0;
+}
+
+.co-flash-cage {
+  opacity: 0.7;
+}
+
+.co-thing small {
+  position: absolute;
+  left: 0;
+  top: calc(var(--foot) * var(--s) + 8px);
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 18px;
+  transform: translateX(-50%);
+}
+
+.is-on small {
+  color: var(--ink);
+}
+
+.co-thing a {
+  position: absolute;
+  left: calc(var(--a-x) * var(--s));
+  top: calc(var(--a-y) * var(--s));
+  width: calc(var(--a-w) * var(--s));
+  height: calc(var(--a-h) * var(--s));
+}
+
+/* The crosshair over the whole page. It never takes the pointer. */
+.co-aim {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  transform: translate(50vw, 50svh);
+  will-change: transform;
+}
+
+.co-aim > i {
+  position: absolute;
+  background: #ffffff4d;
+}
+
+.co-aim > i:nth-child(1),
+.co-aim > i:nth-child(2) {
+  top: 0;
+  width: 100vw;
+  height: 1px;
+}
+
+.co-aim > i:nth-child(3),
+.co-aim > i:nth-child(4) {
+  left: 0;
+  width: 1px;
+  height: 100vh;
+}
+
+.co-aim > i:nth-child(1) {
+  right: 9px;
+}
+
+.co-aim > i:nth-child(2) {
+  left: 10px;
+}
+
+.co-aim > i:nth-child(3) {
+  bottom: 9px;
+}
+
+.co-aim > i:nth-child(4) {
+  top: 10px;
+}
+
+.co-aim.is-near > i {
+  background: #ffffff80;
+}
+
+.co-aim > b {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  width: 19px;
+  height: 19px;
+  border: 1px solid #fff;
+  transform: scale(0.8);
+  transition: transform 0.16s;
+}
+
+.co-aim.is-near > b {
+  transform: none;
+}
+
+.co-aim-tag {
+  position: absolute;
+  left: 20px;
+  bottom: 9px;
+  width: max-content;
+  color: #b9b9b5;
+  line-height: 18px;
+}
+
+.co-aim.is-left .co-aim-tag {
+  left: auto;
+  right: 19px;
+  text-align: right;
+}
+
+.co-aim-tag > div {
+  position: absolute;
+  top: calc(100% + 15px);
+  left: 0;
+  padding: 4px 6px;
+  background: #000000d1;
+  white-space: pre;
+}
+
+.co-aim.is-left .co-aim-tag > div {
+  left: auto;
+  right: 0;
+}
+
+.co-aim-tag p:empty {
+  display: none;
+}
+
+.co-aim-tag > .co-par {
+  min-height: 28px;
+  padding: 0 11px;
+  background: #000000d1;
+  color: #fff;
+  font-size: 14px;
   font-weight: 500;
 }
 
-.co-dim {
-  color: var(--dim);
+.co-aim-tag div > p:first-child {
+  color: #fff;
 }
 
-.co-ground {
-  position: sticky;
+.co-edge {
+  position: absolute;
   z-index: 1;
-  bottom: 0;
+  inset: auto 0 0;
   display: flex;
-  align-items: center;
   justify-content: space-between;
   gap: 18px;
-  padding: 30px var(--side) 22px;
-  background: linear-gradient(#0000, #000 55%);
+  padding: 22px var(--side);
+  color: var(--dim);
+  pointer-events: none;
+}
+
+.co-edge a {
+  pointer-events: auto;
+}
+
+/* The index beside the floor. */
+.co-index {
+  margin-top: 20px;
+  border-top: 1px solid #ffffff29;
+}
+
+.co-index a {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  min-height: 52px;
+  border-bottom: 1px solid #ffffff29;
   color: var(--dim);
 }
 
-.co-scale {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+.co-index a span:nth-child(2) {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  transition: transform 0.3s;
 }
 
-.co-scale i {
-  flex: none;
-  width: var(--s);
-  height: 9px;
-  border: 1px solid var(--ink);
-  border-top: 0;
+@media (hover: hover) {
+  .co-index a:hover span:nth-child(2) {
+    transform: translateX(6px);
+  }
+}
+
+.co-index-end {
+  display: flex;
+  gap: 24px;
+  margin-top: 28px;
+  color: var(--dim);
 }
 
 /* ---- the rulers that follow the mouse */
@@ -920,11 +1063,6 @@
   transition: opacity 0.16s;
   pointer-events: none;
   will-change: transform;
-}
-
-[data-view="list"] .co-cross {
-  --along: var(--s);
-  --above: calc(var(--s) * 0.8660254);
 }
 
 [data-cross] .co-cross {
@@ -964,23 +1102,6 @@
     repeating-linear-gradient(currentcolor 0 1px, #0000 1px calc(var(--m) / 10)) 0 0 / 5px 100% no-repeat;
 }
 
-.co-rule small {
-  position: absolute;
-  font-size: 10px;
-  line-height: 12px;
-}
-
-.co-rule-x small {
-  top: 15px;
-  transform: translateX(-50%);
-}
-
-.co-rule-y small {
-  left: 17px;
-  transform: translateY(-50%);
-}
-
-/* The box at the crossing opens over a piece that can be chosen. */
 .co-cross > i {
   position: absolute;
   left: -8px;
@@ -992,26 +1113,6 @@
   transition: transform 0.16s;
 }
 
-.co-cross.is-near > i {
-  transform: scale(1.5);
-}
-
-.co-cross p {
-  position: absolute;
-  left: 24px;
-  bottom: 12px;
-  padding: 0 5px;
-  background: #000;
-  font-size: 11px;
-  line-height: 15px;
-  white-space: pre;
-}
-
-/* Beside a single piece the scale changes with the distance, so the marks stand without figures. */
-[data-view="object"] .co-cross :is(small, p) {
-  display: none;
-}
-
 /* Over the photo the cut is the upright ruler. */
 .co-touch.is-over ~ .co-cross .co-rule-y,
 .co-touch.is-3d ~ .co-cross {
@@ -1019,8 +1120,6 @@
 }
 
 /* The cross takes the place of the arrow, as soon as it is there. */
-[data-cross] .co-list,
-[data-cross] .co-floor a,
 [data-cross] .co-touch:not(.is-3d) {
   cursor: none;
 }
@@ -1153,29 +1252,6 @@
 
   .co-step {
     min-width: 128px;
-  }
-}
-
-/* On a small phone held sideways the sizes would run into the next piece. */
-@media (min-width: 601px) and (max-width: 760px) and (orientation: landscape) {
-  .co-floor .co-dim {
-    display: none;
-  }
-}
-
-/* Two pieces side by side on a page that is held upright. */
-@media (max-width: 900px) and (orientation: portrait), (max-width: 600px) {
-  .co-root {
-    --s: calc((100vw - 2 * var(--side)) / 3.15);
-  }
-
-  .co-floor {
-    height: calc(var(--down-narrow) * var(--s));
-  }
-
-  .co-floor li {
-    left: calc(50% + var(--narrow-x) * var(--s));
-    top: calc(var(--narrow-y) * var(--s));
   }
 }
 
