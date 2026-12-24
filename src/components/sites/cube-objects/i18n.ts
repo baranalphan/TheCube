@@ -22,7 +22,7 @@ const en = {
   otherLang: "Türkçe",
   homeTitle: "Cube Objects | Steel furniture, made to order",
   homeDescription:
-    "Ten pieces of furniture in brushed steel, made to order. See every piece at the same scale, cut from drawing to studio photo, and turn it in 3D at its true size.",
+    "Ten pieces of furniture in brushed steel and aluminium, made to order. See every piece at the same scale, cut from drawing to studio photo, and turn it in 3D at its true size.",
   notFoundTitle: "Page not found",
   notFound: "There is no page at this address.",
   close: "Close",
@@ -102,7 +102,7 @@ const tr: Dictionary = {
   otherLang: "English",
   homeTitle: "Cube Objects | Sipariş üzerine çelik mobilya",
   homeDescription:
-    "Fırçalı çelikten, sipariş üzerine üretilen on mobilya. Hepsini aynı ölçekte görün, çizimden stüdyo fotoğrafına geçin ve gerçek ölçüsüyle 3D döndürün.",
+    "Fırçalı çelik ve alüminyumdan, sipariş üzerine üretilen on mobilya. Hepsini aynı ölçekte görün, çizimden stüdyo fotoğrafına geçin ve gerçek ölçüsüyle 3D döndürün.",
   notFoundTitle: "Sayfa bulunamadı",
   notFound: "Bu adreste bir sayfa yok.",
   close: "Kapat",

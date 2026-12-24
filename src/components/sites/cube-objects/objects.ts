@@ -49,7 +49,7 @@ const TURKISH_NAMES: Record<string, string> = {
 
 const MATERIALS: Record<string, string> = {
   "Brushed stainless steel": "Fırçalı paslanmaz çelik",
-  "Brushed stainless steel, steel castors": "Fırçalı paslanmaz çelik, metal tekerlek",
+  "Brushed stainless steel, steel castors": "Fırçalı paslanmaz çelik, çelik tekerlek",
   "Perforated brushed stainless steel": "Delikli fırçalı paslanmaz çelik",
   "Brushed aluminium, perforated net": "Fırçalı alüminyum, delikli file",
 };

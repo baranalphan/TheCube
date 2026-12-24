@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { objectMetadata } from "@/components/sites/cube-objects/metadata";
 import { OBJECTS } from "@/components/sites/cube-objects/objects";
 import { Showroom } from "@/components/sites/cube-objects/showroom";
+import { ObjectData } from "@/components/sites/cube-objects/structured-data";
 
 export const dynamicParams = false;
 
@@ -12,6 +13,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 /** The piece comes from the address, see showroom.tsx. */
-export default function ObjectPage() {
-  return <Showroom lang="en" />;
+export default async function ObjectPage({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <>
+      <ObjectData lang="en" id={(await params).id} />
+      <Showroom lang="en" />
+    </>
+  );
 }
