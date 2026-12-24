@@ -280,6 +280,12 @@
   min-height: 92px;
 }
 
+/* Pages that scroll fade out below it. */
+[data-view="list"] .co-head,
+.co-page .co-head {
+  background: linear-gradient(#000 76%, #0000);
+}
+
 .co-logo {
   display: flex;
   align-items: center;
@@ -759,10 +765,8 @@
   overflow: visible;
 }
 
-/* Lies behind the text while the page scrolls under it. */
 .co-page .co-head {
   position: sticky;
-  background: #000;
 }
 
 .co-article {
