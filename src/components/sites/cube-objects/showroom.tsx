@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { DETAILS_HASH } from "./ar-button";
@@ -182,6 +183,11 @@ export function Showroom({ lang }: { lang: Lang }) {
           >
             {other.toUpperCase()}
           </a>
+          {!object && (
+            <Link className="co-par" href={paths.about(lang)}>
+              {t.about.title}
+            </Link>
+          )}
           {object && (
             <button type="button" className="co-par co-wide" onClick={() => openPanel("quote")}>
               {t.quote.title}

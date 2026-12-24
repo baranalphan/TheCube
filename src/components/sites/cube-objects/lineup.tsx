@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import Link from "next/link";
 import type { CSSProperties, MouseEvent, Ref } from "react";
 import { dictionary, paths, type Lang } from "./i18n";
 import { objectMaterial, objectName, objectSize, OBJECTS, type ObjectRecord } from "./objects";
@@ -90,6 +91,9 @@ export function Lineup({ lang, eager, onOpen, ref, hidden }: LineupProps) {
           <i />
           <span>{t.scale}</span>
         </p>
+        <Link className="co-link" href={paths.privacy(lang)}>
+          {t.privacy.title}
+        </Link>
       </div>
     </section>
   );

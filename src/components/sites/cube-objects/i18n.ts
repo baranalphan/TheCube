@@ -26,6 +26,14 @@ const en = {
   notFoundTitle: "Page not found",
   notFound: "There is no page at this address.",
   close: "Close",
+  about: {
+    title: "About",
+    description: "Cube Objects makes furniture from brushed steel and aluminium sheet, one order at a time.",
+  },
+  privacy: {
+    title: "Privacy",
+    description: "What Cube Objects receives when you send a quote request, and what this site does not collect.",
+  },
   details: {
     title: "Details",
     material: "Material",
@@ -98,6 +106,14 @@ const tr: Dictionary = {
   notFoundTitle: "Sayfa bulunamadı",
   notFound: "Bu adreste bir sayfa yok.",
   close: "Kapat",
+  about: {
+    title: "Hakkında",
+    description: "Cube Objects, fırçalı çelik ve alüminyum levhadan sipariş üzerine mobilya üretir.",
+  },
+  privacy: {
+    title: "Gizlilik",
+    description: "Teklif talebi gönderdiğinizde Cube Objects'e hangi bilgiler ulaşır ve bu site neleri toplamaz.",
+  },
   details: {
     title: "Detaylar",
     material: "Malzeme",
@@ -158,4 +174,6 @@ const prefix = (lang: Lang) => (lang === "tr" ? "/tr" : "");
 export const paths = {
   home: (lang: Lang) => prefix(lang) || "/",
   object: (lang: Lang, id: string) => `${prefix(lang)}/objects/${id}`,
+  about: (lang: Lang) => `${prefix(lang)}/about`,
+  privacy: (lang: Lang) => `${prefix(lang)}/privacy`,
 };

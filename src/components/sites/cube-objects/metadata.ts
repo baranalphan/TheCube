@@ -31,6 +31,11 @@ export function homeMetadata(lang: Lang): Metadata {
   return page(lang, t.homeTitle, t.homeDescription, paths.home);
 }
 
+export function articleMetadata(lang: Lang, name: "about" | "privacy"): Metadata {
+  const { title, description } = dictionary(lang)[name];
+  return page(lang, `${title} | ${SITE.name}`, description, paths[name]);
+}
+
 export function objectMetadata(lang: Lang, id: string): Metadata {
   const o = OBJECTS.find((piece) => piece.id === id);
   if (!o) return {};

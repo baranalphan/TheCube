@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import { dictionary, type Lang } from "./i18n";
+import { dictionary, paths, type Lang } from "./i18n";
 import { objectName, OBJECTS } from "./objects";
 import { LIMITS, MAX_QUANTITY, wrongFields, type QuoteAnswer, type QuoteFailure, type QuoteField } from "./quote";
 
@@ -137,7 +137,13 @@ export function QuoteForm({ lang, piece, onPiece }: QuoteFormProps) {
       <button type="submit" className="co-par" disabled={status.step === "sending"}>
         {status.step === "sending" ? t.sending : t.send}
       </button>
-      <p>{t.privacy}</p>
+      <p>
+        {t.privacy}{" "}
+        {/* A new tab, so nothing typed is lost. */}
+        <a className="co-link" href={paths.privacy(lang)} target="_blank">
+          {dictionary(lang).privacy.title}
+        </a>
+      </p>
     </form>
   );
 }
