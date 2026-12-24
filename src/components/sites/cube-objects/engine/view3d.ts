@@ -13,6 +13,8 @@ interface Finger {
   t: number;
 }
 
+/** Time in which the solid piece covers the drawing (.co-solid in cube.css), ms. */
+const COVER = 420;
 const SVG = "http://www.w3.org/2000/svg";
 /** Radians per pixel dragged. */
 const YAW_SPEED = 0.0075;
@@ -44,7 +46,8 @@ export class View3d {
   private readonly listeners = new AbortController();
   private frame = 0;
   private lastFrame = 0;
-  private sharpen = 0;
+  /** What follows once the piece stands: the turn after opening, or the fine picture. */
+  private timer = 0;
   /** Lowered while a slow machine is turning the piece. */
   private quality = 1;
   private pace = 0;
@@ -100,7 +103,7 @@ export class View3d {
     this.wanted = false;
     this.open = false;
     cancelAnimationFrame(this.frame);
-    clearTimeout(this.sharpen);
+    clearTimeout(this.timer);
     this.frame = 0;
     this.fingers.clear();
     this.onState("closed");
@@ -154,7 +157,13 @@ export class View3d {
     };
     this.aimRate = 3;
     this.fit();
-    this.wake();
+    if (still) {
+      this.wake();
+      return;
+    }
+    // Stands still until the drawing below is gone, so the two never part.
+    this.paint(false);
+    this.timer = window.setTimeout(() => this.wake(), COVER);
   }
 
   private get solid(): SolidPiece | undefined {
@@ -224,7 +233,7 @@ export class View3d {
   // ---- movement
 
   private wake() {
-    clearTimeout(this.sharpen);
+    clearTimeout(this.timer);
     if (this.frame || !this.open) return;
     this.lastFrame = 0;
     this.frame = requestAnimationFrame(this.tick);
@@ -270,8 +279,8 @@ export class View3d {
       return;
     }
     this.frame = 0;
-    clearTimeout(this.sharpen);
-    this.sharpen = window.setTimeout(() => {
+    clearTimeout(this.timer);
+    this.timer = window.setTimeout(() => {
       if (this.open && !this.frame) this.paint(true);
     }, 90);
   };

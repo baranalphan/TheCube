@@ -406,6 +406,21 @@
   }
 }
 
+/* A narrower page has no room for them there. */
+@media (max-width: 1279.98px) {
+  .co-foot .co-nav {
+    transition: opacity 0.3s;
+  }
+
+  [data-panel="true"] .co-foot .co-nav {
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.3s,
+      visibility 0s 0.3s;
+  }
+}
+
 /* ---- the details */
 
 .co-details {
@@ -608,7 +623,7 @@
   z-index: 4;
   display: flex;
   flex-direction: column;
-  overflow: auto;
+  overflow: hidden auto;
   padding: 92px var(--side) 0;
   background: #000;
 }
@@ -765,7 +780,7 @@
 }
 
 .co-article > .co-lead {
-  max-width: 34ch;
+  max-width: 44ch;
   margin-top: 24px;
   font-size: clamp(18px, 1.7vw, 24px);
   line-height: 1.4;
@@ -843,6 +858,17 @@
 .co-lost p {
   margin-bottom: 12px;
   color: var(--dim);
+}
+
+@media (min-width: 761px) and (max-width: 900px) {
+  .co-nav {
+    flex-shrink: 0;
+    gap: 14px;
+  }
+
+  .co-step {
+    min-width: 128px;
+  }
 }
 
 @media (max-width: 900px) {
