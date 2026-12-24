@@ -1,0 +1,260 @@
+/* eslint-disable @next/next/no-img-element */
+"use client";
+
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { lineupCage, Stage, type StageEvents } from "./engine/stage";
+import type { Point } from "./engine/util";
+import { dictionary, otherLang, paths, type Lang } from "./i18n";
+import { Lineup } from "./lineup";
+import { indexFromPath, objectName, objectSize, OBJECTS } from "./objects";
+import { SITE } from "./site";
+import "./cube.css";
+
+type View3dState = Parameters<StageEvents["onView3d"]>[0];
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+/** True for a click that should stay on this page rather than open a new tab. */
+const isPlain = (e: MouseEvent) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+
+const COARSE = "(pointer: coarse)";
+const watchPointer = (onChange: () => void) => {
+  const query = window.matchMedia(COARSE);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+
+/**
+ * The line-up and the page of each piece as one scene, so the prism can carry a piece from one
+ * to the other. Every piece keeps its own address: the server sends the page for it, and moving
+ * around here only changes the address.
+ */
+export function Showroom({ lang }: { lang: Lang }) {
+  const t = dictionary(lang);
+  const pathname = usePathname();
+  const [current, setCurrent] = useState(() => indexFromPath(pathname));
+  const [startsWithList] = useState(current < 0);
+  const [view3d, setView3d] = useState<View3dState>("closed");
+  const [person, setPerson] = useState(false);
+  const [whole, setWhole] = useState(false);
+  const touch = useSyncExternalStore(
+    watchPointer,
+    () => window.matchMedia(COARSE).matches,
+    () => false,
+  );
+  const scene = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLElement>(null);
+  const stage = useRef<Stage | null>(null);
+  /** The piece on show, known at once; `current` follows with the next render. */
+  const at = useRef(current);
+
+  const enter = useCallback(
+    (index: number, origin?: Point[]) => {
+      const last = at.current;
+      at.current = index;
+      setCurrent(index);
+      document.title = index < 0 ? t.homeTitle : `${objectName(OBJECTS[index], lang)} | ${SITE.name}`;
+      if (index >= 0) {
+        stage.current?.show(index, origin);
+        return;
+      }
+      stage.current?.leave();
+      requestAnimationFrame(() =>
+        list.current?.querySelector<HTMLElement>(`[data-index="${last}"]`)?.focus({ preventScroll: true }),
+      );
+    },
+    [lang, t],
+  );
+
+  const home = useCallback(() => {
+    if (at.current < 0) return;
+    window.history.pushState(null, "", paths.home(lang));
+    enter(-1);
+  }, [enter, lang]);
+
+  /** Previous and next replace the address, so the back button leads to the line-up. */
+  const step = useCallback(
+    (delta: number) => {
+      const index = (at.current + delta + OBJECTS.length) % OBJECTS.length;
+      window.history.replaceState(null, "", paths.object(lang, OBJECTS[index].id));
+      enter(index);
+    },
+    [enter, lang],
+  );
+
+  useEffect(() => {
+    if (!scene.current || !button.current) return;
+    const instance = new Stage(scene.current, button.current, OBJECTS, {
+      onStep: step,
+      onWhole: setWhole,
+      onView3d: setView3d,
+    });
+    stage.current = instance;
+    if (at.current >= 0) instance.show(at.current);
+    return () => {
+      stage.current = null;
+      instance.dispose();
+    };
+  }, [step]);
+
+  useEffect(() => {
+    const onPop = () => {
+      const index = indexFromPath(window.location.pathname);
+      if (index < 0 && window.location.pathname !== paths.home(lang)) return;
+      if (index !== at.current) enter(index);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [enter, lang]);
+
+  const in3d = view3d === "open" || view3d === "loading";
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (at.current < 0 || e.altKey || e.metaKey || e.ctrlKey) return;
+      if (e.key === "Escape") {
+        if (in3d) stage.current?.close3d();
+        else home();
+        return;
+      }
+      const delta = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!delta) return;
+      e.preventDefault();
+      step(delta);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [home, in3d, step]);
+
+  const object = current < 0 ? null : OBJECTS[current];
+  const before = OBJECTS[(current + OBJECTS.length - 1) % OBJECTS.length];
+  const after = OBJECTS[(current + 1) % OBJECTS.length];
+  const other = otherLang(lang);
+
+  return (
+    <div className="co-root" data-view={object ? "object" : "list"}>
+      <header className="co-head">
+        <a
+          className="co-logo"
+          href={paths.home(lang)}
+          aria-label={t.allLabel}
+          onClick={(e) => {
+            if (!isPlain(e)) return;
+            e.preventDefault();
+            home();
+          }}
+        >
+          <img src={SITE.logo} alt="" width={900} height={86} />
+        </a>
+        <nav className="co-head-side">
+          <a
+            className="co-par"
+            href={object ? paths.object(other, object.id) : paths.home(other)}
+            hrefLang={other}
+            lang={other}
+            aria-label={t.otherLang}
+          >
+            {other.toUpperCase()}
+          </a>
+          {object && (
+            <a
+              className="co-par"
+              href={paths.home(lang)}
+              onClick={(e) => {
+                if (!isPlain(e)) return;
+                e.preventDefault();
+                home();
+              }}
+            >
+              {t.all}
+            </a>
+          )}
+        </nav>
+      </header>
+      <main>
+        <div ref={scene} className="co-scene" aria-hidden />
+        <button
+          ref={button}
+          type="button"
+          className="co-touch"
+          hidden={!object}
+          aria-pressed={whole}
+          aria-label={object ? `${objectName(object, lang)}. ${t.showPhoto}` : undefined}
+        />
+        {object && (
+          <div className="co-foot">
+            <div className="co-label" aria-live="polite">
+              <p className="co-par co-tag">
+                {t.object} {pad2(current + 1)}
+              </p>
+              <h1>{objectName(object, lang)}</h1>
+              <p className="co-facts">{objectSize(object)}</p>
+              {in3d && <p className="co-facts">{touch ? t.dragTouch : t.dragMouse}</p>}
+              {view3d === "failed" && <p className="co-facts">{t.no3d}</p>}
+            </div>
+            <div className="co-nav">
+              {in3d && (
+                <button
+                  type="button"
+                  className="co-par"
+                  aria-pressed={person}
+                  onClick={() => {
+                    setPerson(!person);
+                    if (stage.current) stage.current.person = !person;
+                  }}
+                >
+                  {person ? t.hidePerson : t.showPerson}
+                </button>
+              )}
+              <button
+                type="button"
+                className="co-par co-3d"
+                aria-pressed={in3d}
+                aria-busy={view3d === "loading"}
+                onClick={() => (in3d ? stage.current?.close3d() : stage.current?.open3d())}
+              >
+                {in3d ? t.close3d : t.open3d}
+              </button>
+              {(
+                [
+                  [-1, before, t.previous],
+                  [1, after, t.next],
+                ] as const
+              ).map(([delta, piece, label]) => (
+                <a
+                  key={label}
+                  className="co-par co-step"
+                  href={paths.object(lang, piece.id)}
+                  onClick={(e) => {
+                    if (!isPlain(e)) return;
+                    e.preventDefault();
+                    step(delta);
+                  }}
+                >
+                  {label}
+                  <small>{objectName(piece, lang)}</small>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+        <Lineup
+          ref={list}
+          lang={lang}
+          eager={startsWithList}
+          hidden={!!object}
+          onOpen={(index, picture, e) => {
+            if (!isPlain(e)) return;
+            e.preventDefault();
+            const { left, top, width } = picture.getBoundingClientRect();
+            const [u0, u1] = OBJECTS[index].iso;
+            window.history.pushState(null, "", paths.object(lang, OBJECTS[index].id));
+            enter(index, lineupCage(OBJECTS[index], width / (u1 - u0), left, top));
+          }}
+        />
+      </main>
+    </div>
+  );
+}
