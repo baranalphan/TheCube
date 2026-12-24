@@ -6,6 +6,7 @@
  */
 import { mkdir, readFile } from "node:fs/promises";
 import sharp from "sharp";
+import { floorShape } from "../src/components/sites/cube-objects/engine/floor.ts";
 
 const ROOT = "public/sites/cube-objects";
 const objects = JSON.parse(await readFile("src/components/sites/cube-objects/data/objects.json", "utf8"));
@@ -42,6 +43,17 @@ const cut = (height) =>
 
 const logo = (width) => sharp(`${ROOT}/logo.png`).resize(width).png().toBuffer();
 
+/** The floor of a piece as its camera sees it, right of the cut. */
+function ground(o, place, width, height, from) {
+  const f = floorShape(o, place);
+  const fade = (id, stops) =>
+    `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${f.x} ${f.y}) scale(${f.rx} ${f.ry})">${stops}</radialGradient>`;
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width - from}" height="${height}" viewBox="${from} 0 ${width - from} ${height}">
+  <defs>${fade("l", '<stop offset=".25" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>')}
+  ${fade("p", '<stop stop-color="#fff" stop-opacity=".17"/><stop offset=".3" stop-color="#fff" stop-opacity=".07"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/>')}</defs>
+  <rect width="${width}" height="${height}" fill="url(#p)"/><path d="${f.lines}" fill="none" stroke="url(#l)"/></svg>`);
+}
+
 /** One piece in the camera of its photo: photo left of the cut, drawing right of it. */
 async function halves(o, width, height, fill) {
   const [x0, y0, x1, y1] = o.box;
@@ -51,10 +63,23 @@ async function halves(o, width, height, fill) {
   const at = ([x, y, w, h]) => ({ x: left + x * k, y: top + y * k, w: w * k, h: h * k });
   const middle = Math.round(width / 2);
   return [
+    { input: ground(o, { left, top, k }, width, height, middle), left: middle, top: 0 },
     ...(await place(`${ROOT}/photo/${o.id}.webp`, at(o.pc), { width, height, right: middle })),
     ...(await place(`${ROOT}/steel/${o.id}.webp`, at(o.crop), { width, height, left: middle })),
     { input: cut(height), left: middle - 45, top: 0 },
   ];
+}
+
+/** The squares of the home page, 50 cm each, fading out at the sides. */
+function squares(width, height, s) {
+  const step = s * 0.5 * Math.SQRT1_2;
+  const lines = Array.from({ length: Math.ceil((width + 2 * height) / step) + 1 }, (_, i) => {
+    const x = i * step * 2 - 2 * height;
+    return `M${x} 0L${x + 2 * height} ${height}M${x + 2 * height} 0L${x} ${height}`;
+  }).join("");
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+  <defs><radialGradient id="f"><stop offset=".45" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+  <path d="${lines}" fill="none" stroke="url(#f)"/></svg>`);
 }
 
 /** Every piece at one scale, as on the home page. */
@@ -63,7 +88,7 @@ async function lineup(width, height) {
   const size = (o) => [o.iso[1] - o.iso[0], o.iso[3] - o.iso[2]];
   const side = 48;
   const s = 128;
-  const layers = [];
+  const layers = [{ input: squares(width, height, s), left: 0, top: 0 }];
   let floor = 268;
   for (const row of rows) {
     const free = width - 2 * side - row.reduce((sum, o) => sum + size(o)[0] * s, 0);
