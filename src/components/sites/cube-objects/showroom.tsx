@@ -3,6 +3,7 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { Details } from "./details";
 import { lineupCage, Stage, type StageEvents } from "./engine/stage";
 import type { Point } from "./engine/util";
 import { dictionary, otherLang, paths, type Lang } from "./i18n";
@@ -41,6 +42,7 @@ export function Showroom({ lang }: { lang: Lang }) {
   const [person, setPerson] = useState(false);
   const [whole, setWhole] = useState(false);
   const [panel, setPanel] = useState(false);
+  const [content, setContent] = useState<"details" | "quote">("details");
   const touch = useSyncExternalStore(
     watchPointer,
     () => window.matchMedia(COARSE).matches,
@@ -71,6 +73,11 @@ export function Showroom({ lang }: { lang: Lang }) {
     },
     [lang, t],
   );
+
+  const openPanel = (next: typeof content) => {
+    setContent(next);
+    setPanel(true);
+  };
 
   const home = useCallback(() => {
     if (at.current < 0) return;
@@ -122,6 +129,8 @@ export function Showroom({ lang }: { lang: Lang }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (at.current < 0 || e.altKey || e.metaKey || e.ctrlKey) return;
+      // An open photo has the keys to itself.
+      if (e.target instanceof Element && e.target.closest("dialog")) return;
       if (e.key === "Escape") {
         if (panel) setPanel(false);
         else if (in3d) stage.current?.close3d();
@@ -168,7 +177,7 @@ export function Showroom({ lang }: { lang: Lang }) {
             {other.toUpperCase()}
           </a>
           {object && (
-            <button type="button" className="co-par co-wide" onClick={() => setPanel(true)}>
+            <button type="button" className="co-par co-wide" onClick={() => openPanel("quote")}>
               {t.quote.title}
             </button>
           )}
@@ -208,10 +217,15 @@ export function Showroom({ lang }: { lang: Lang }) {
               {in3d && <p className="co-facts">{touch ? t.dragTouch : t.dragMouse}</p>}
               {view3d === "failed" && <p className="co-facts">{t.no3d}</p>}
             </div>
-            <button type="button" className="co-par co-narrow" onClick={() => setPanel(true)}>
+            <button type="button" className="co-par co-narrow" onClick={() => openPanel("quote")}>
               {t.quote.title}
             </button>
             <div className="co-nav">
+              {!in3d && (
+                <button type="button" className="co-par" onClick={() => openPanel("details")}>
+                  {t.details.title}
+                </button>
+              )}
               {in3d && (
                 <button
                   type="button"
@@ -227,7 +241,7 @@ export function Showroom({ lang }: { lang: Lang }) {
               )}
               <button
                 type="button"
-                className="co-par co-3d"
+                className="co-par"
                 aria-pressed={in3d}
                 aria-busy={view3d === "loading"}
                 onClick={() => (in3d ? stage.current?.close3d() : stage.current?.open3d())}
@@ -271,13 +285,26 @@ export function Showroom({ lang }: { lang: Lang }) {
             enter(index, lineupCage(OBJECTS[index], width / (u1 - u0), left, top));
           }}
         />
-        <Panel lang={lang} open={panel} title={t.quote.title} onClose={() => setPanel(false)}>
-          <QuoteForm
+        {object && (
+          <Panel
             lang={lang}
-            piece={object?.id ?? ""}
-            onPiece={(id) => step(OBJECTS.findIndex((o) => o.id === id) - at.current)}
-          />
-        </Panel>
+            open={panel}
+            title={content === "quote" ? t.quote.title : objectName(object, lang)}
+            onClose={() => setPanel(false)}
+          >
+            <div hidden={content !== "details"}>
+              <Details key={object.id} lang={lang} object={object} onQuote={() => openPanel("quote")} />
+            </div>
+            {/* Stays while the details are read, so nothing typed is lost. */}
+            <div hidden={content !== "quote"}>
+              <QuoteForm
+                lang={lang}
+                piece={object.id}
+                onPiece={(id) => step(OBJECTS.findIndex((o) => o.id === id) - at.current)}
+              />
+            </div>
+          </Panel>
+        )}
       </main>
     </div>
   );

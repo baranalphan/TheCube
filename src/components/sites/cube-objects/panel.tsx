@@ -16,15 +16,22 @@ export function Panel({ lang, open, title, onClose, children }: PanelProps) {
   const id = useId();
   const panel = useRef<HTMLElement>(null);
 
-  // Focus moves into the panel and back to where it came from.
+  // Focus moves into the panel, and back to where it came from when it closes.
+  const opener = useRef<Element | null>(null);
   useEffect(() => {
     if (!open) return;
-    const before = document.activeElement;
-    panel.current?.focus({ preventScroll: true });
+    opener.current = document.activeElement;
     return () => {
-      if (before instanceof HTMLElement && before.isConnected) before.focus({ preventScroll: true });
+      if (opener.current instanceof HTMLElement && opener.current.isConnected) opener.current.focus({ preventScroll: true });
     };
   }, [open]);
+
+  // New content starts at its top.
+  useEffect(() => {
+    if (!open || !panel.current) return;
+    panel.current.scrollTop = 0;
+    panel.current.focus({ preventScroll: true });
+  }, [open, title]);
 
   return (
     <aside ref={panel} className="co-panel" data-open={open} inert={!open} role="dialog" aria-labelledby={id} tabIndex={-1}>
