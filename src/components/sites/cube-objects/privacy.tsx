@@ -46,7 +46,8 @@ const TEXT = {
     ],
     [
       "Odanız",
-      "“Odanızda görün” düğmesi telefonunuzdaki bir uygulamayı açar: Apple cihazlarda Quick Look, Android'de Google Scene Viewer. Kamera görüntüsü o uygulamada kalır, bize ulaşmaz.",
+      // English names in capitals, or the page would write them with a Turkish İ.
+      "“Odanızda görün” düğmesi telefonunuzdaki bir uygulamayı açar: Apple cihazlarda QUICK LOOK, ANDROID'de GOOGLE SCENE VIEWER. Kamera görüntüsü o uygulamada kalır, bize ulaşmaz.",
     ],
     [
       "Haklarınız",

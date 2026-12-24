@@ -20,6 +20,13 @@
   background: #000;
   color: var(--ink);
   font: 400 13px/1.5 var(--font-red-hat-mono), ui-monospace, Menlo, monospace;
+  /* Every word of the site is in capitals. <html lang> gives Turkish its İ. */
+  text-transform: uppercase;
+}
+
+/* Browsers keep these out of it. */
+.co-root :is(button, select, option) {
+  text-transform: inherit;
 }
 
 .co-root :focus-visible {
@@ -583,6 +590,11 @@
 
 .co-field label {
   color: var(--dim);
+}
+
+/* What a visitor types stays as typed. */
+.co-root .co-field :is(input, textarea) {
+  text-transform: none;
 }
 
 /* 16px keeps a phone from zooming in on the field. */
