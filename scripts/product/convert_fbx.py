@@ -3,10 +3,10 @@
 Run headless with Blender, once per product:
 
   Blender -b --factory-startup --python scripts/product/convert_fbx.py -- \
-      --fbx ~/Downloads/koltuk.fbx --out public/sites/mechacorp/product --name armchair
+      --fbx ~/Downloads/koltuk.fbx --out public/sites/cube-objects/ar --name armchair-1
 
-The FBX should be in metres. Material names become the finish slots the site recolours
-(scene.json → products[].finishes[].colors), so keep them short and stable: top, body, frame...
+The FBX should be in metres. Name the output after the piece's id in objects.json, then add that
+id to WITH_AR in src/components/sites/cube-objects/ar-button.tsx.
 The GLB is Draco-compressed with JPEG textures; the USDZ keeps full geometry for AR.
 """
 
