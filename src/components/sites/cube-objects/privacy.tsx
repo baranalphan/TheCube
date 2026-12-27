@@ -25,7 +25,10 @@ const TEXT = {
       "Your room",
       "“See it in your room” opens an app of your phone: Quick Look on Apple devices, Google Scene Viewer on Android. The camera picture stays with that app; we do not receive it.",
     ],
-    ["Your rights", "You can ask us to show, correct or delete the details you sent. Write to us through the form on the about page."],
+    [
+      "Your rights",
+      "You can ask us to show, correct or delete the details you sent. Write to us through the form on the about page.",
+    ],
   ],
   tr: [
     [
@@ -46,8 +49,7 @@ const TEXT = {
     ],
     [
       "Odanız",
-      // English names in capitals, or the page would write them with a Turkish İ.
-      "“Odanızda görün” düğmesi telefonunuzdaki bir uygulamayı açar: Apple cihazlarda QUICK LOOK, ANDROID'de GOOGLE SCENE VIEWER. Kamera görüntüsü o uygulamada kalır, bize ulaşmaz.",
+      "“Odanızda görün” düğmesi telefonunuzdaki bir uygulamayı açar: Apple cihazlarda Quick Look, Android'de Google Scene Viewer. Kamera görüntüsü o uygulamada kalır, bize ulaşmaz.",
     ],
     [
       "Haklarınız",

@@ -1,4 +1,4 @@
-import { objectName, objectSize, OBJECTS } from "@/components/sites/cube-objects/objects";
+import { objectSize, OBJECTS } from "@/components/sites/cube-objects/objects";
 import { LIMITS, wrongFields, type QuoteAnswer, type QuoteFailure, type QuoteField } from "@/components/sites/cube-objects/quote";
 import { SITE } from "@/components/sites/cube-objects/site";
 
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
   }
 
   const object = OBJECTS.find((o) => o.id === body.piece);
-  const piece = object ? objectName(object, "en") : "General question";
+  const piece = object ? `${object.name}, ${object.kind.toLowerCase()}` : "General question";
   const lines = [
     `Object: ${piece}${object ? ` (${objectSize(object)})` : ""}`,
     `Quantity: ${q.quantity}`,

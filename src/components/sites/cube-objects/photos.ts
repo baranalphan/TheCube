@@ -1,32 +1,16 @@
-import type { Localized } from "./i18n";
+import type { ObjectRecord } from "./objects";
 import { ASSETS } from "./site";
 
-export interface Photo {
-  src: string;
-  thumb: string;
-  width: number;
-  height: number;
-  alt: Localized;
+/** Widths made beside the full photo by scripts/cube-objects-import.mjs. */
+const WIDTHS = [640, 1600];
+
+/** A studio photo for an <img>: the browser takes the size it needs, up to the full one. */
+export function photo(o: ObjectRecord, n: number) {
+  const file = `${ASSETS}/shots/${o.id}-${n}`;
+  const [width, height] = o.sizes[n];
+  const smaller = WIDTHS.filter((w) => w < width).map((w) => `${file}-${w}.webp ${w}w`);
+  return { src: `${file}.webp`, srcSet: [...smaller, `${file}.webp ${width}w`].join(", "), width, height };
 }
 
-const photo = (id: string, n: number, width: number, height: number, en: string, tr: string): Photo => ({
-  src: `${ASSETS}/detail/${id}-${n}.jpg`,
-  thumb: `${ASSETS}/detail/${id}-${n}-s.jpg`,
-  width,
-  height,
-  alt: { en, tr },
-});
-
-/** Further views of a piece. Add the files to public/sites/cube-objects/detail and list them here. */
-export const PHOTOS: Record<string, Photo[]> = {
-  "ping-pong-table": [
-    photo("ping-pong-table", 1, 2000, 1333, "Three-quarter view", "Çapraz görünüş"),
-    photo("ping-pong-table", 2, 2000, 1333, "From above", "Üstten görünüş"),
-    photo("ping-pong-table", 3, 2000, 1333, "From above, against the dark", "Üstten görünüş, karanlık fonda"),
-    photo("ping-pong-table", 4, 2000, 1333, "Long side", "Uzun kenar"),
-    photo("ping-pong-table", 5, 2000, 1333, "Long side, lit from behind", "Uzun kenar, arkadan ışıkla"),
-    photo("ping-pong-table", 6, 1600, 2000, "Low view in the dark", "Karanlıkta alçak açı"),
-    photo("ping-pong-table", 7, 1600, 2000, "Short end", "Kısa kenar"),
-    photo("ping-pong-table", 8, 1600, 2000, "Short end, against the dark", "Kısa kenar, karanlık fonda"),
-  ],
-};
+/** The same photo, tiny and at once there, to stand in while the real one loads. */
+export const photoStandIn = (o: ObjectRecord, n: number) => `url("${ASSETS}/shots/${o.id}-${n}-t.webp")`;

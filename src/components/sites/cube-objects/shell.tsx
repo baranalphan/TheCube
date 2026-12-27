@@ -14,7 +14,7 @@ const redHatMono = Red_Hat_Mono({
 /** The document around every page. Each language has its own root layout, so <html lang> is right. */
 export function Shell({ lang, children }: { lang: Lang; children: ReactNode }) {
   return (
-    <html lang={lang} className={`${redHatMono.variable} dark h-full antialiased`}>
+    <html lang={lang} className={`${redHatMono.variable} h-full antialiased`}>
       <body className="co-body min-h-full">{children}</body>
     </html>
   );

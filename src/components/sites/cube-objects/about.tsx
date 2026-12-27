@@ -3,17 +3,18 @@ import Link from "next/link";
 import { Article, Contact } from "./article";
 import { dictionary, paths, type Lang } from "./i18n";
 import { QuoteForm } from "./quote-form";
-import { ASSETS } from "./site";
+import { OBJECTS } from "./objects";
+import { photo } from "./photos";
 
 /** Draft: only what the designer's document states. The studio's own story is still to come. */
 const TEXT = {
   en: {
-    lead: "Cube Objects makes furniture from sheet metal, one order at a time.",
-    picture: "Armchair 2: studio photo on the left of the cut, drawing on the right",
+    lead: "Cube Object makes furniture from sheet metal, one order at a time.",
+    picture: "LIFTÉ, ping pong table, in the studio",
     sections: [
       [
         "The pieces",
-        "The collection has ten pieces, from a nightstand to a full-size ping pong table. Nine are made of brushed stainless steel, the ping pong table of brushed aluminium.",
+        "The collection has eleven pieces, from a nightstand to a full-size ping pong table. Ten are made of brushed stainless steel, the ping pong table of brushed aluminium.",
       ],
       [
         "Made to order",
@@ -26,12 +27,12 @@ const TEXT = {
     ],
   },
   tr: {
-    lead: "Cube Objects metal levhadan mobilya üretir; her parça siparişle başlar.",
-    picture: "Koltuk 2: kesitin solunda stüdyo fotoğrafı, sağında çizim",
+    lead: "Cube Object metal levhadan mobilya üretir; her parça siparişle başlar.",
+    picture: "LIFTÉ, masa tenisi masası, stüdyoda",
     sections: [
       [
         "Parçalar",
-        "Koleksiyonda komodinden tam ölçülü ping pong masasına kadar on parça var. Dokuzu fırçalı paslanmaz çelikten, ping pong masası fırçalı alüminyumdan üretilir.",
+        "Koleksiyonda komodinden tam ölçülü masa tenisi masasına kadar on bir parça var. Onu fırçalı paslanmaz çelikten, masa tenisi masası fırçalı alüminyumdan üretilir.",
       ],
       [
         "Sipariş üzerine",
@@ -45,13 +46,15 @@ const TEXT = {
   },
 } satisfies Record<Lang, { lead: string; picture: string; sections: string[][] }>;
 
+const PICTURE = OBJECTS.find((o) => o.id === "ping-pong-table") ?? OBJECTS[0];
+
 export function About({ lang }: { lang: Lang }) {
   const t = dictionary(lang);
   const { lead, picture, sections } = TEXT[lang];
   return (
     <Article lang={lang} title={t.about.title} path={paths.about}>
       <p className="co-lead">{lead}</p>
-      <img className="co-wide-picture" src={`${ASSETS}/about.webp`} alt={picture} width={1600} height={900} />
+      <img className="co-wide-picture" {...photo(PICTURE, 4)} sizes="(max-width: 1040px) 100vw, 1000px" alt={picture} />
       {sections.map(([title, text]) => (
         <section key={title}>
           <h2>{title}</h2>

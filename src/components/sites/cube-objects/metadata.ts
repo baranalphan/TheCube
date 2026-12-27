@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { dictionary, LANGS, paths, type Lang } from "./i18n";
-import { objectDescription, objectMaterial, objectName, objectSize, OBJECTS } from "./objects";
+import { objectBySlug, objectDescription, objectKind, objectMaterial, objectSize, objectSlug } from "./objects";
 import { ASSETS, SITE } from "./site";
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
-  colorScheme: "dark",
+  themeColor: "#eeeeec",
+  colorScheme: "light",
 };
 
 const { NEXT_PUBLIC_SITE_URL, VERCEL_PROJECT_PRODUCTION_URL } = process.env;
@@ -31,11 +31,6 @@ export const languages = (path: (lang: Lang) => string) => ({
   ...Object.fromEntries(LANGS.map((lang) => [lang, path(lang)])),
   "x-default": path("en"),
 });
-
-const PICTURE_ALT = {
-  en: "studio photo on the left of the cut, drawing on the right",
-  tr: "kesitin solunda stüdyo fotoğrafı, sağında çizim",
-};
 
 function page(
   lang: Lang,
@@ -75,13 +70,18 @@ export function articleMetadata(lang: Lang, name: "about" | "privacy"): Metadata
   return page(lang, `${title} | ${SITE.name}`, description, paths[name]);
 }
 
-export function objectMetadata(lang: Lang, id: string): Metadata {
-  const o = OBJECTS.find((piece) => piece.id === id);
+export function objectMetadata(lang: Lang, slug: string): Metadata {
+  const o = objectBySlug(slug);
   if (!o) return {};
-  const name = objectName(o, lang);
   const description = `${objectDescription(o, lang)} ${objectMaterial(o, lang)}, ${objectSize(o)}.`;
-  return page(lang, `${name} | ${SITE.name}`, description, (l) => paths.object(l, id), {
-    url: sharePicture(id),
-    alt: `${name}: ${PICTURE_ALT[lang]}`,
-  });
+  return page(
+    lang,
+    dictionary(lang).objectTitle(o.name, objectKind(o, lang)),
+    description,
+    (l) => paths.object(l, objectSlug(o)),
+    {
+      url: sharePicture(o.id),
+      alt: `${o.name}, ${objectKind(o, lang)}`,
+    },
+  );
 }

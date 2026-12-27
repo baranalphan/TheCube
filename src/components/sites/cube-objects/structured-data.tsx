@@ -1,6 +1,6 @@
 import { dictionary, paths, type Lang } from "./i18n";
 import { absolute, sharePicture } from "./metadata";
-import { objectDescription, objectMaterial, objectName, OBJECTS } from "./objects";
+import { objectDescription, objectBySlug, objectKind, objectMaterial, objectSlug } from "./objects";
 import { CONTACT, SITE } from "./site";
 
 /** Facts about the page for search engines. */
@@ -17,7 +17,7 @@ export function StudioData({ lang }: { lang: Lang }) {
         "@type": "Organization",
         name: SITE.name,
         url: absolute(paths.home(lang)),
-        logo: absolute(SITE.logo),
+        logo: absolute("/icon.svg"),
         description: dictionary(lang).homeDescription,
         ...(email && { email }),
         ...(phone && { telephone: phone }),
@@ -28,8 +28,8 @@ export function StudioData({ lang }: { lang: Lang }) {
 }
 
 /** No price: every piece is quoted. */
-export function ObjectData({ lang, id }: { lang: Lang; id: string }) {
-  const o = OBJECTS.find((piece) => piece.id === id);
+export function ObjectData({ lang, slug }: { lang: Lang; slug: string }) {
+  const o = objectBySlug(slug);
   if (!o) return null;
   const [width, depth, height] = o.dim.split(" × ").map((value) => ({
     "@type": "QuantitativeValue",
@@ -40,11 +40,12 @@ export function ObjectData({ lang, id }: { lang: Lang; id: string }) {
     <StructuredData
       data={{
         "@type": "Product",
-        name: objectName(o, lang),
+        name: o.name,
+        category: objectKind(o, lang),
         description: objectDescription(o, lang),
         material: objectMaterial(o, lang),
         image: absolute(sharePicture(o.id)),
-        url: absolute(paths.object(lang, o.id)),
+        url: absolute(paths.object(lang, objectSlug(o))),
         brand: { "@type": "Brand", name: SITE.name },
         width,
         depth,

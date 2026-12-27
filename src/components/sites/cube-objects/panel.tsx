@@ -22,7 +22,8 @@ export function Panel({ lang, open, title, onClose, children }: PanelProps) {
     if (!open) return;
     opener.current = document.activeElement;
     return () => {
-      if (opener.current instanceof HTMLElement && opener.current.isConnected) opener.current.focus({ preventScroll: true });
+      if (opener.current instanceof HTMLElement && opener.current.isConnected)
+        opener.current.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -34,7 +35,16 @@ export function Panel({ lang, open, title, onClose, children }: PanelProps) {
   }, [open, title]);
 
   return (
-    <aside ref={panel} className="co-panel" data-open={open} inert={!open} role="dialog" aria-labelledby={id} tabIndex={-1}>
+    <aside
+      ref={panel}
+      className="co-panel"
+      data-cover
+      data-open={open}
+      inert={!open}
+      role="dialog"
+      aria-labelledby={id}
+      tabIndex={-1}
+    >
       <div className="co-panel-head">
         <h2 id={id}>{title}</h2>
         <button type="button" className="co-par" onClick={onClose}>

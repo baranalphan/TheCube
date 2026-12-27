@@ -1,32 +1,29 @@
 /*
- * Cube Objects: a black floor of squares, white lines and satin steel. One typeface, no colour, no round corners.
- * Only `transform` and `opacity` may move: no animated filter, mask, clip-path or shadow.
+ * Cube Object: white floor, black hairlines and the grey of steel. One typeface, no colour, no round corners.
+ * The scenes are canvases (engine/); this file holds the texts and controls over them.
  */
 .co-body {
-  background: #000;
+  background: #eeeeec;
 }
 
 .co-root {
-  --ink: #ededea;
-  --dim: #a3a3a0;
+  --bg: #eeeeec;
+  --ink: #0b0b0b;
+  --dim: #5f5f5c;
+  --hair: #0b0b0b2b;
   --side: clamp(20px, 2.4vw, 36px);
-  /* Pixels per metre on the floor of the first page (places.ts). */
-  --s: max(104px, min(100vw / 8.4, 100svh / 4.6));
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
   position: fixed;
   inset: 0;
   overflow: hidden;
-  /* The rulers reach far past the page, which must not become a place to scroll to. */
   overflow: clip;
-  background: #000;
+  background: var(--bg);
   color: var(--ink);
-  font: 400 13px/1.5 var(--font-red-hat-mono), ui-monospace, Menlo, monospace;
-  /* Every word of the site is in capitals. <html lang> gives Turkish its İ. */
-  text-transform: uppercase;
-}
-
-/* Browsers keep these out of it. */
-.co-root :is(button, select, option) {
-  text-transform: inherit;
+  font:
+    400 13px/1.5 var(--font-red-hat-mono),
+    ui-monospace,
+    Menlo,
+    monospace;
 }
 
 .co-root :focus-visible {
@@ -51,185 +48,83 @@
   white-space: nowrap;
 }
 
-/* ---- the scene, filled by engine/stage.ts */
+/* ---- the canvases, made by engine/stage.ts */
 
-.co-squares {
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 0.16s;
-}
-
-.co-squares.is-on {
-  opacity: 1;
-  transition: opacity 0.6s;
-}
-
-.co-scene,
-.co-squares,
-.co-pictures,
-.co-prism,
-.co-win,
-.co-back,
+.co-ground,
 .co-solid,
-.co-dims {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.co-scene {
-  transition: transform 0.56s cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-.co-win {
-  overflow: hidden;
-  background: #000;
-  opacity: 0;
-}
-
-.co-win,
-.co-back {
-  will-change: transform;
-}
-
-.co-piece,
-.co-back img {
-  position: absolute;
-  max-width: none;
-}
-
-.co-piece img {
+.co-pieces,
+.co-floor,
+.co-sweep,
+.co-cross {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  max-width: none;
-  opacity: 0;
 }
 
-.co-piece .co-steel {
-  transition: opacity 0.16s;
-}
-
-.co-piece.is-on .co-steel {
-  opacity: 1;
-  transition: opacity 0.42s;
-}
-
-.co-prism i {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100px;
-  height: 7px;
-  transform-origin: 0 50%;
-  opacity: 0.16;
-  transition: opacity 0.7s;
-  will-change: transform;
-  background: linear-gradient(#fff0, #ffffff1f 2px, #fff 3px, #fff 4px, #ffffff1f 5px, #fff0);
-}
-
-/* The two near sides of the footprint, on the lines of the floor. In 3D they may turn to the back. */
-.co-prism i:nth-child(1),
-.co-prism i:nth-child(4) {
-  opacity: 0.5;
-}
-
-.is-3d .co-prism i:nth-child(n) {
-  opacity: 0.16;
-}
-
-.co-prism.is-bright i:nth-child(n) {
-  opacity: 1;
-  transition: opacity 0.12s;
-}
-
-/* The cut glows like a lit cable: white core, milky rim, soft halo. One still picture that slides. */
-.co-cut {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 120px;
-  opacity: 0;
-  pointer-events: none;
-  will-change: transform;
-  background: center / 100% 100% no-repeat
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 800' preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop stop-color='%23fff' stop-opacity='.5'/%3E%3Cstop offset='.12' stop-color='%23fff' stop-opacity='.26'/%3E%3Cstop offset='.4' stop-color='%23fff' stop-opacity='.08'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='l' x2='0' y2='1'%3E%3Cstop stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.16' stop-color='%23fff'/%3E%3Cstop offset='.7' stop-color='%23fff'/%3E%3Cstop offset='.92' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse cx='60' cy='340' rx='60' ry='390' fill='url(%23g)'/%3E%3Crect x='56.5' width='7' height='800' fill='url(%23l)' opacity='.38'/%3E%3Crect x='58.8' width='2.4' height='800' fill='url(%23l)'/%3E%3C/svg%3E");
-}
-
+.co-ground,
 .co-solid,
-.co-dims {
-  width: 100%;
-  height: 100%;
+.co-pieces,
+.co-sweep,
+.co-cross {
+  pointer-events: none;
+}
+
+.co-solid {
   opacity: 0;
   transition: opacity 0.16s;
 }
 
-.is-3d .co-solid {
+.co-solid.is-on {
   opacity: 1;
-  transition: opacity 0.5s;
+  transition: opacity 0.4s;
 }
 
-.is-3d .co-prism,
-.co-dims {
+.co-pieces {
   z-index: 1;
 }
 
-.is-3d .co-dims {
-  opacity: 1;
-  transition: opacity 0.6s 0.25s;
+.co-floor {
+  z-index: 4;
+  touch-action: none;
 }
 
-.co-dims path {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 1;
+.co-root .co-floor:focus-visible {
+  outline: 0;
 }
 
-.co-dims .ext {
-  stroke: #ffffff57;
+.co-sweep {
+  z-index: 4;
 }
 
-.co-dims .body {
-  fill: #ffffff14;
-  stroke: #ffffff8f;
-}
-
-.co-dims text {
-  fill: var(--ink);
-  font-size: 14px;
-  font-weight: 500;
-  text-anchor: middle;
-  dominant-baseline: middle;
-  paint-order: stroke;
-  stroke: #000000a8;
-  stroke-width: 5px;
-  stroke-linejoin: round;
+.co-cross {
+  z-index: 5;
 }
 
 /* The whole page takes the pointer for the piece. */
-.co-root .co-touch {
+.co-touch {
   position: absolute;
   inset: 0;
   z-index: 2;
   width: 100%;
   height: 100%;
-  cursor: default;
   touch-action: pan-y;
 }
 
-.co-root .co-touch.is-over {
-  cursor: ew-resize;
+/* The crosshair takes the place of the arrow. */
+@media (hover: hover) and (pointer: fine) {
+  .co-root .co-touch,
+  .co-floor {
+    cursor: none;
+  }
 }
 
-.co-root .co-touch.is-3d {
+.co-root .co-touch[data-turn] {
   cursor: grab;
   touch-action: none;
 }
 
-.co-root .co-touch.is-3d:active {
+.co-root .co-touch[data-turn]:active {
   cursor: grabbing;
 }
 
@@ -296,7 +191,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  z-index: 3;
+  z-index: 5;
   display: flex;
   justify-content: space-between;
   padding: 24px var(--side);
@@ -310,7 +205,7 @@
 
 .co-head {
   top: 0;
-  z-index: 5;
+  z-index: 6;
   align-items: center;
   gap: 12px;
   min-height: 92px;
@@ -318,19 +213,43 @@
 
 /* Pages that scroll fade out below it. */
 .co-page .co-head {
-  background: linear-gradient(#000 76%, #0000);
+  background: linear-gradient(var(--bg) 76%, #eeeeec00);
 }
 
 .co-logo {
   display: flex;
   align-items: center;
-  width: clamp(130px, 16vw, 220px);
+  width: clamp(180px, 20vw, 310px);
   height: 44px;
 }
 
-.co-logo img {
+/* Strokes keep their thickness at every size, or the level ones would vanish. */
+.co-logo svg {
   width: 100%;
   height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  shape-rendering: crispEdges;
+}
+
+.co-logo path {
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.co-logo .co-logo-thick {
+  stroke-width: 2px;
+}
+
+@media (min-resolution: 1.5dppx) {
+  .co-logo path {
+    stroke-width: 0.5px;
+  }
+
+  .co-logo .co-logo-thick {
+    stroke-width: 1.5px;
+  }
 }
 
 .co-head-side {
@@ -351,15 +270,39 @@
 
 .co-foot h1 {
   margin: 14px 0 6px;
+  padding-top: 0.12em;
+  overflow: hidden;
   font-size: clamp(22px, 2.3vw, 34px);
   font-weight: 500;
   line-height: 1.15;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
 }
 
-.co-facts {
+.co-foot h1 span {
+  display: inline-block;
+  animation: co-up 1.3s var(--ease);
+}
+
+@keyframes co-up {
+  from {
+    transform: translateY(1.1em);
+  }
+}
+
+.co-facts,
+.co-note {
   color: var(--dim);
+}
+
+/* Between two pieces the texts leave, change and come back. */
+.co-label,
+.co-strip,
+.co-step small {
+  transition: opacity 0.9s 0.1s;
+}
+
+[data-swap="true"] :is(.co-label, .co-strip, .co-step small) {
+  opacity: 0;
+  transition: opacity 0.38s;
 }
 
 .co-nav {
@@ -374,14 +317,407 @@
   padding-block: 5px;
 }
 
+/* Below an open panel. */
+.co-foot .co-nav[inert] {
+  visibility: hidden;
+}
+
 .co-step small {
   font-size: inherit;
   color: var(--dim);
 }
 
-/* The way to a quote: at the top on a wide page, beside the name on a phone. */
-.co-foot .co-narrow {
-  display: none;
+/* ---- the first page */
+
+.co-note {
+  position: absolute;
+  z-index: 5;
+  left: var(--side);
+  bottom: 24px;
+  line-height: 1.6;
+  pointer-events: none;
+}
+
+.co-note-right {
+  left: auto;
+  right: var(--side);
+  text-align: right;
+}
+
+@media (max-width: 1080px) {
+  .co-note {
+    display: none;
+  }
+}
+
+.co-index {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 0 auto;
+  width: min(460px, 100%);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 92px var(--side) 24px;
+  border-left: 1px solid #0b0b0b33;
+  background: #eeeeecf5;
+}
+
+.co-index li a {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: baseline;
+  min-height: 50px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--hair);
+  color: var(--dim);
+}
+
+.co-index li a span:nth-child(2) {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+  transition: transform 0.3s;
+}
+
+@media (hover: hover) {
+  .co-index li a:hover span:nth-child(2) {
+    transform: translateX(6px);
+  }
+}
+
+.co-index p {
+  display: flex;
+  gap: 24px;
+  margin-top: 14px;
+}
+
+.co-index p a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* ---- all pieces in one row, with a ruler */
+
+.co-rail {
+  --c: clamp(32px, 2.75vw, 42px);
+  position: absolute;
+  z-index: 5;
+  top: 20px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  height: 66px;
+  padding: 9px 18px 0;
+  transform: translateX(-50%);
+}
+
+.co-rail::before,
+.co-rail::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  border: 1.5px solid var(--ink);
+}
+
+.co-rail::before {
+  left: 0;
+  border-right: 0;
+}
+
+.co-rail::after {
+  right: 0;
+  border-left: 0;
+}
+
+.co-rail p {
+  align-self: flex-start;
+  font-size: 12px;
+  line-height: var(--c);
+  white-space: nowrap;
+}
+
+.co-rail p:last-child {
+  min-width: 52px;
+  color: var(--dim);
+  text-align: right;
+}
+
+.co-cells {
+  position: relative;
+  display: flex;
+  align-self: flex-start;
+  gap: 6px;
+  height: 100%;
+}
+
+.co-cells a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  width: var(--c);
+  height: calc(var(--c) + 15px);
+}
+
+.co-cells img {
+  width: var(--c);
+  height: var(--c);
+  background: #000;
+  transition: opacity 0.5s;
+}
+
+.co-cells a::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  bottom: 0;
+  height: 7px;
+  border: solid #0b0b0b73;
+  border-width: 1px 0 0 1px;
+}
+
+.co-cells a:last-of-type::before {
+  border-right-width: 1px;
+}
+
+.co-mark {
+  position: absolute;
+  left: 0;
+  top: calc(var(--c) + 7px);
+  width: calc(var(--c) + 6px);
+  height: 3px;
+  background: var(--ink);
+  transform: translateX(calc(var(--n) * (var(--c) + 6px) - 3px));
+  transition: transform 0.7s var(--ease);
+  pointer-events: none;
+}
+
+.co-mark span {
+  position: absolute;
+  top: 23px;
+  left: 50%;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+@media (hover: hover) {
+  .co-cells:hover img {
+    opacity: 0.38;
+  }
+
+  .co-cells a:hover img {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1240px) {
+  .co-rail p {
+    display: none;
+  }
+}
+
+/* ---- the studio photo in long brackets, with a ruler for its views */
+
+.co-strip {
+  position: fixed;
+  right: calc(var(--side) + 11px);
+  top: 50%;
+  width: calc(clamp(150px, min(13.5vw, 25vh), 220px) * var(--w, 1));
+  transform: translateY(-54%);
+  pointer-events: auto;
+}
+
+.co-shot {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--r);
+}
+
+.co-shot::before,
+.co-shot::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  bottom: -11px;
+  width: 15px;
+  border: 1.5px solid var(--ink);
+  transition: transform 0.7s var(--ease);
+}
+
+.co-shot::before {
+  left: -11px;
+  border-right: 0;
+}
+
+.co-shot::after {
+  right: -11px;
+  border-left: 0;
+}
+
+@media (hover: hover) {
+  .co-shot:hover::before {
+    transform: translateX(-6px);
+  }
+
+  .co-shot:hover::after {
+    transform: translateX(6px);
+  }
+}
+
+.co-shot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000 center / cover;
+}
+
+.co-shot .co-shot-old {
+  opacity: 0;
+  animation: co-away 0.6s cubic-bezier(0.45, 0, 0.35, 1);
+}
+
+@keyframes co-away {
+  from {
+    opacity: 1;
+  }
+}
+
+.co-view {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  font-size: 12px;
+}
+
+.co-view span:last-child {
+  flex: none;
+  color: var(--dim);
+}
+
+.co-ruler {
+  display: flex;
+  height: 34px;
+  margin-top: 9px;
+  border-top: 1px solid #0b0b0b73;
+}
+
+.co-ruler button {
+  position: relative;
+  flex: 1;
+}
+
+.co-ruler button::before,
+.co-ruler button::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 6px;
+  background: #0b0b0b73;
+}
+
+.co-ruler button::after {
+  left: 50%;
+  height: 3px;
+}
+
+.co-ruler button:last-child::after {
+  left: auto;
+  right: 0;
+  height: 6px;
+}
+
+.co-ruler i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 3px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: var(--from, 0) 50%;
+  transition: transform 0.6s var(--ease);
+}
+
+.co-ruler [aria-current="true"] i {
+  transform: none;
+}
+
+/* ---- the photos on the whole page, in the dark they were made in */
+
+.co-viewer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow: hidden;
+  background: #000;
+  color: #ededea;
+  touch-action: pan-y;
+}
+
+.co-viewer[open] {
+  animation: co-rise 0.35s both;
+}
+
+@keyframes co-rise {
+  from {
+    opacity: 0;
+  }
+}
+
+.co-root .co-viewer :focus-visible {
+  outline-color: #fff;
+}
+
+.co-viewer > img {
+  position: absolute;
+  inset: 0;
+  width: min(100vw, calc(100dvh * var(--r)));
+  height: auto;
+  aspect-ratio: var(--r);
+  margin: auto;
+  background: center / cover;
+  user-select: none;
+}
+
+.co-viewer-foot {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px var(--side);
+  pointer-events: none;
+}
+
+.co-viewer-foot p {
+  text-shadow:
+    0 0 12px #000,
+    0 0 4px #000;
+}
+
+.co-viewer .co-par {
+  background: #000000b8;
 }
 
 /* ---- the panel */
@@ -389,13 +725,13 @@
 .co-panel {
   position: absolute;
   inset: 0 0 0 auto;
-  z-index: 6;
+  z-index: 7;
   width: min(440px, 100%);
   overflow: auto;
   overscroll-behavior: contain;
   padding: 24px var(--side) 32px;
-  border-left: 1px solid #ffffff29;
-  background: #000;
+  border-left: 1px solid var(--hair);
+  background: var(--bg);
   visibility: hidden;
   transform: translateX(100%);
   transition:
@@ -433,33 +769,6 @@
   font-size: clamp(20px, 1.7vw, 24px);
   font-weight: 500;
   line-height: 1.15;
-  letter-spacing: -0.03em;
-}
-
-/* Beside a panel the controls step in from the right. */
-@media (min-width: 1280px) {
-  .co-foot .co-nav {
-    transition: transform 0.42s cubic-bezier(0.65, 0, 0.35, 1);
-  }
-
-  [data-panel="true"] .co-foot .co-nav {
-    transform: translateX(-440px);
-  }
-}
-
-/* A narrower page has no room for them there. */
-@media (max-width: 1279.98px) {
-  .co-foot .co-nav {
-    transition: opacity 0.3s;
-  }
-
-  [data-panel="true"] .co-foot .co-nav {
-    visibility: hidden;
-    opacity: 0;
-    transition:
-      opacity 0.3s,
-      visibility 0s 0.3s;
-  }
 }
 
 /* ---- the details */
@@ -494,11 +803,11 @@
   justify-content: space-between;
   gap: 24px;
   padding: 9px 0;
-  border-top: 1px solid #ffffff29;
+  border-top: 1px solid var(--hair);
 }
 
 .co-details dl div:last-child {
-  border-bottom: 1px solid #ffffff29;
+  border-bottom: 1px solid var(--hair);
 }
 
 .co-details dt,
@@ -508,67 +817,6 @@
 
 .co-details dd {
   text-align: right;
-}
-
-.co-thumbs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.co-thumbs button {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-}
-
-.co-thumbs img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.75;
-  transition: opacity 0.3s;
-}
-
-.co-thumbs button:hover img,
-.co-thumbs button:focus-visible img {
-  opacity: 1;
-}
-
-.co-lightbox {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  padding: 24px var(--side);
-  background: #000;
-  color: var(--ink);
-  touch-action: pan-y;
-}
-
-.co-lightbox[open] {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.co-lightbox img {
-  flex: 1;
-  width: 100%;
-  height: auto;
-  min-height: 0;
-  object-fit: contain;
-  user-select: none;
-}
-
-.co-lightbox-foot {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 18px;
 }
 
 /* ---- the quote form */
@@ -601,11 +849,6 @@
   color: var(--dim);
 }
 
-/* What a visitor types stays as typed. */
-.co-root .co-field :is(input, textarea) {
-  text-transform: none;
-}
-
 /* 16px keeps a phone from zooming in on the field. */
 .co-field input,
 .co-field select,
@@ -614,9 +857,9 @@
   min-height: 40px;
   padding: 6px 0;
   border: 0;
-  border-bottom: 1px solid #ffffff57;
+  border-bottom: 1px solid #0b0b0b73;
   border-radius: 0;
-  background: #000;
+  background: var(--bg);
   color: var(--ink);
   font-size: 16px;
 }
@@ -624,8 +867,8 @@
 .co-field select {
   appearance: none;
   padding-right: 24px;
-  background: #000 right center / 14px no-repeat
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23ededea' stroke-width='1.5'%3E%3Cpath d='m2 5 5 5 5-5'/%3E%3C/svg%3E");
+  background: var(--bg) right center / 14px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%230b0b0b' stroke-width='1.5'%3E%3Cpath d='m2 5 5 5 5-5'/%3E%3C/svg%3E");
 }
 
 .co-field textarea {
@@ -657,471 +900,6 @@
 .co-form .co-par:disabled {
   color: var(--dim);
   cursor: default;
-}
-
-/* ---- the first page: one endless floor of squares, seen from above at an angle that keeps every length true.
-   engine/field.ts slides the floor and the pieces as two finished layers and draws the lightning between them. */
-
-.co-list {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  overflow: hidden;
-  overflow: clip;
-  background: #000;
-  touch-action: none;
-  user-select: none;
-}
-
-/* The crosshair takes the place of the arrow. */
-.co-list[data-aim],
-.co-list[data-aim] .co-thing a {
-  cursor: none;
-}
-
-.co-ground,
-.co-things {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-  transform: translate(calc(50vw - var(--mid-x) * var(--s)), calc(50svh - var(--mid-y) * var(--s)));
-  will-change: transform;
-}
-
-.co-list svg {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: var(--s);
-  height: var(--s);
-  overflow: visible;
-  pointer-events: none;
-}
-
-.co-list path:not([stroke]) {
-  stroke: #fff;
-}
-
-.co-list path {
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
-}
-
-.co-list path:not([fill]) {
-  fill: none;
-}
-
-.co-storm,
-.co-veil {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.co-veil {
-  z-index: 1;
-  background: radial-gradient(ellipse 75% 75% at 50% 52%, #0000 45%, #000 100%);
-}
-
-/* Everything of a piece is placed in metres from the middle of its cage's foot. */
-.co-thing {
-  position: absolute;
-  left: calc(var(--x) * var(--s));
-  top: calc(var(--y) * var(--s));
-  opacity: 0;
-  transition: opacity 0.45s;
-  /* Lit by its bolt; if none comes, by itself. */
-  animation: co-born 0.45s 3.6s forwards;
-}
-
-.co-thing:first-child,
-.co-thing.is-born {
-  opacity: 1;
-  animation: none;
-}
-
-@keyframes co-born {
-  to {
-    opacity: 1;
-  }
-}
-
-.co-thing > :not(a) {
-  pointer-events: none;
-}
-
-.co-thing img {
-  position: absolute;
-  max-width: none;
-}
-
-/* The drawing comes with the shadow around the piece. */
-.co-thing .co-drawn {
-  left: calc((var(--left) - var(--margin)) * var(--s));
-  top: calc((var(--up) + var(--margin)) * var(--s) * -1);
-  width: calc((var(--w) + 2 * var(--margin)) * var(--s));
-  height: calc((var(--h) + 2 * var(--margin)) * var(--s));
-}
-
-/* The steel shows up to a plane that climbs through the cage: a box with the shape of that plane
-   as its roof goes up, while the picture in it goes down as much and so stands still. */
-.co-steel-box {
-  position: absolute;
-  left: calc(var(--wide) * var(--s) / -2);
-  top: calc((var(--foot) + var(--rise)) * var(--s) * -1);
-  width: calc(var(--wide) * var(--s));
-  height: calc(var(--high) * var(--s));
-  overflow: hidden;
-  clip-path: polygon(var(--roof), 100% 100%, 0 100%);
-  visibility: hidden;
-  transform: translateY(calc(var(--rise) * var(--s)));
-}
-
-.co-thing .co-steeled {
-  left: calc((var(--left) + var(--wide) / 2) * var(--s));
-  top: calc((var(--foot) + var(--rise) - var(--up)) * var(--s));
-  width: calc(var(--w) * var(--s));
-  height: calc(var(--h) * var(--s));
-  transform: translateY(calc(var(--rise) * var(--s) * -1));
-}
-
-.co-list .co-plane {
-  opacity: 0;
-}
-
-.co-steel-box,
-.co-thing .co-steeled,
-.co-list .co-plane {
-  transition: transform 0.45s linear;
-}
-
-.is-on .co-steel-box,
-.is-on .co-steeled,
-.is-on .co-plane {
-  transition-duration: 0.87s;
-}
-
-.is-on .co-steel-box,
-.co-thing.is-on .co-steeled {
-  transform: none;
-}
-
-.is-on .co-plane {
-  transform: translateY(calc(var(--rise) * var(--s) * -1));
-}
-
-.is-on .co-steel-box,
-.is-moving .co-steel-box {
-  visibility: visible;
-}
-
-.co-list .is-moving .co-plane {
-  opacity: 1;
-}
-
-.co-list .co-plane-glow {
-  stroke-width: 9px;
-  stroke-opacity: 0.2;
-}
-
-.co-around,
-.co-walls,
-.co-cage {
-  transition: opacity 0.3s;
-}
-
-.co-around {
-  opacity: 0.6;
-}
-
-.co-walls {
-  opacity: 0.05;
-}
-
-.co-cage {
-  opacity: 0.3;
-}
-
-.is-on .co-around {
-  opacity: 1;
-}
-
-.is-on .co-walls {
-  opacity: 0.2;
-}
-
-.is-on .co-cage {
-  opacity: 0.8;
-}
-
-.co-flash {
-  opacity: 0;
-}
-
-.co-flash-cage {
-  opacity: 0.7;
-}
-
-.co-thing small {
-  position: absolute;
-  left: 0;
-  top: calc(var(--foot) * var(--s) + 8px);
-  color: var(--dim);
-  font-size: 13px;
-  line-height: 18px;
-  transform: translateX(-50%);
-}
-
-.is-on small {
-  color: var(--ink);
-}
-
-.co-thing a {
-  position: absolute;
-  left: calc(var(--a-x) * var(--s));
-  top: calc(var(--a-y) * var(--s));
-  width: calc(var(--a-w) * var(--s));
-  height: calc(var(--a-h) * var(--s));
-}
-
-/* The crosshair over the whole page. It never takes the pointer. */
-.co-aim {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  top: 0;
-  pointer-events: none;
-  transform: translate(50vw, 50svh);
-  will-change: transform;
-}
-
-.co-aim > i {
-  position: absolute;
-  background: #ffffff4d;
-}
-
-.co-aim > i:nth-child(1),
-.co-aim > i:nth-child(2) {
-  top: 0;
-  width: 100vw;
-  height: 1px;
-}
-
-.co-aim > i:nth-child(3),
-.co-aim > i:nth-child(4) {
-  left: 0;
-  width: 1px;
-  height: 100vh;
-}
-
-.co-aim > i:nth-child(1) {
-  right: 9px;
-}
-
-.co-aim > i:nth-child(2) {
-  left: 10px;
-}
-
-.co-aim > i:nth-child(3) {
-  bottom: 9px;
-}
-
-.co-aim > i:nth-child(4) {
-  top: 10px;
-}
-
-.co-aim.is-near > i {
-  background: #ffffff80;
-}
-
-.co-aim > b {
-  position: absolute;
-  left: -9px;
-  top: -9px;
-  width: 19px;
-  height: 19px;
-  border: 1px solid #fff;
-  transform: scale(0.8);
-  transition: transform 0.16s;
-}
-
-.co-aim.is-near > b {
-  transform: none;
-}
-
-.co-aim-tag {
-  position: absolute;
-  left: 20px;
-  bottom: 9px;
-  width: max-content;
-  color: #b9b9b5;
-  line-height: 18px;
-}
-
-.co-aim.is-left .co-aim-tag {
-  left: auto;
-  right: 19px;
-  text-align: right;
-}
-
-.co-aim-tag > div {
-  position: absolute;
-  top: calc(100% + 15px);
-  left: 0;
-  padding: 4px 6px;
-  background: #000000d1;
-  white-space: pre;
-}
-
-.co-aim.is-left .co-aim-tag > div {
-  left: auto;
-  right: 0;
-}
-
-.co-aim-tag p:empty {
-  display: none;
-}
-
-.co-aim-tag > .co-par {
-  min-height: 28px;
-  padding: 0 11px;
-  background: #000000d1;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.co-aim-tag div > p:first-child {
-  color: #fff;
-}
-
-.co-edge {
-  position: absolute;
-  z-index: 1;
-  inset: auto 0 0;
-  display: flex;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 22px var(--side);
-  color: var(--dim);
-  pointer-events: none;
-}
-
-.co-edge a {
-  pointer-events: auto;
-}
-
-/* The index beside the floor. */
-.co-index {
-  margin-top: 20px;
-  border-top: 1px solid #ffffff29;
-}
-
-.co-index a {
-  display: grid;
-  grid-template-columns: 44px 1fr auto;
-  align-items: center;
-  min-height: 52px;
-  border-bottom: 1px solid #ffffff29;
-  color: var(--dim);
-}
-
-.co-index a span:nth-child(2) {
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 500;
-  transition: transform 0.3s;
-}
-
-@media (hover: hover) {
-  .co-index a:hover span:nth-child(2) {
-    transform: translateX(6px);
-  }
-}
-
-.co-index-end {
-  display: flex;
-  gap: 24px;
-  margin-top: 28px;
-  color: var(--dim);
-}
-
-/* ---- the rulers that follow the mouse */
-
-.co-cross {
-  --along: var(--across, 200px);
-  --above: var(--up, 200px);
-  position: absolute;
-  z-index: 4;
-  left: 0;
-  top: 0;
-  opacity: 0;
-  transition: opacity 0.16s;
-  pointer-events: none;
-  will-change: transform;
-}
-
-[data-cross] .co-cross {
-  opacity: 1;
-}
-
-/* Ten metres to each side of the pointer: long marks at 1 m, shorter at 50 cm, short at 10 cm. */
-.co-rule {
-  --m: var(--along);
-  --to: 90deg;
-  position: absolute;
-  color: #ffffffa6;
-}
-
-.co-rule-x {
-  left: calc(var(--m) * -10);
-  top: 0;
-  width: calc(var(--m) * 20);
-  height: 13px;
-  background:
-    linear-gradient(currentcolor, currentcolor) 0 0 / 100% 1px no-repeat,
-    repeating-linear-gradient(90deg, currentcolor 0 1px, #0000 1px var(--m)) 0 0 / 100% 13px no-repeat,
-    repeating-linear-gradient(90deg, currentcolor 0 1px, #0000 1px calc(var(--m) / 2)) 0 0 / 100% 9px no-repeat,
-    repeating-linear-gradient(90deg, currentcolor 0 1px, #0000 1px calc(var(--m) / 10)) 0 0 / 100% 5px no-repeat;
-}
-
-.co-rule-y {
-  --m: var(--above);
-  left: 0;
-  top: calc(var(--m) * -10);
-  width: 13px;
-  height: calc(var(--m) * 20);
-  background:
-    linear-gradient(currentcolor, currentcolor) 0 0 / 1px 100% no-repeat,
-    repeating-linear-gradient(currentcolor 0 1px, #0000 1px var(--m)) 0 0 / 13px 100% no-repeat,
-    repeating-linear-gradient(currentcolor 0 1px, #0000 1px calc(var(--m) / 2)) 0 0 / 9px 100% no-repeat,
-    repeating-linear-gradient(currentcolor 0 1px, #0000 1px calc(var(--m) / 10)) 0 0 / 5px 100% no-repeat;
-}
-
-.co-cross > i {
-  position: absolute;
-  left: -8px;
-  top: -8px;
-  width: 17px;
-  height: 17px;
-  border: 1px solid #fff;
-  transform: scale(0.6);
-  transition: transform 0.16s;
-}
-
-/* Over the photo the cut is the upright ruler. */
-.co-touch.is-over ~ .co-cross .co-rule-y,
-.co-touch.is-3d ~ .co-cross {
-  opacity: 0;
-}
-
-/* The cross takes the place of the arrow, as soon as it is there. */
-[data-cross] .co-touch:not(.is-3d) {
-  cursor: none;
 }
 
 .co-link,
@@ -1160,7 +938,6 @@
   font-size: clamp(28px, 3.4vw, 48px);
   font-weight: 500;
   line-height: 1.15;
-  letter-spacing: -0.03em;
 }
 
 .co-article > .co-lead {
@@ -1182,7 +959,7 @@
   grid-template-columns: 1fr 2fr;
   gap: 12px 24px;
   padding: 24px 0;
-  border-top: 1px solid #ffffff29;
+  border-top: 1px solid var(--hair);
 }
 
 .co-article h1 + section {
@@ -1221,7 +998,7 @@
 
 .co-article-end {
   padding-top: 24px;
-  border-top: 1px solid #ffffff29;
+  border-top: 1px solid var(--hair);
 }
 
 /* ---- an unknown address */
@@ -1244,20 +1021,47 @@
   color: var(--dim);
 }
 
-@media (min-width: 761px) and (max-width: 900px) {
-  .co-nav {
-    flex-shrink: 0;
-    gap: 14px;
+@media (min-width: 761px) and (max-width: 1000px) {
+  .co-rail {
+    top: 88px;
   }
+}
 
-  .co-step {
-    min-width: 128px;
+/* The way to the other pieces gets a row of its own. */
+@media (min-width: 761px) and (max-width: 1060px) {
+  .co-foot .co-nav {
+    flex: none;
+    gap: 14px;
+    width: 380px;
   }
 }
 
 @media (max-width: 760px) {
   .co-head-side {
     gap: 14px;
+  }
+
+  [data-view="list"] .co-head {
+    background: linear-gradient(var(--bg) 45%, #eeeeec00);
+  }
+
+  .co-rail {
+    --c: 42px;
+    top: 84px;
+    left: 0;
+    right: 0;
+    justify-content: flex-start;
+    height: 84px;
+    padding: 4px var(--side) 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    transform: none;
+  }
+
+  .co-rail::before,
+  .co-rail::after,
+  .co-mark span {
+    display: none;
   }
 
   .co-foot {
@@ -1270,20 +1074,23 @@
     margin: 10px 0 2px;
   }
 
-  .co-head .co-wide {
-    display: none;
+  .co-strip {
+    position: static;
+    display: grid;
+    grid-template-columns: calc(76px * var(--r)) 1fr;
+    align-items: end;
+    column-gap: 30px;
+    width: auto;
+    padding: 8px 11px;
+    transform: none;
   }
 
-  .co-panel {
-    border-left: 0;
+  .co-shot {
+    grid-row: 1 / 3;
   }
 
-  .co-foot .co-narrow {
-    position: absolute;
-    right: var(--side);
-    top: 24px;
-    display: inline-flex;
-    pointer-events: auto;
+  .co-view {
+    margin: 0;
   }
 
   .co-nav {
@@ -1291,13 +1098,33 @@
   }
 
   .co-nav > * {
-    flex: 1 1 calc(50% - 6px);
+    flex: 1;
     min-width: 0;
   }
 
-  .co-lightbox-foot {
+  .co-nav > :is(.co-half, .co-step) {
+    flex-basis: calc(50% - 6px);
+  }
+
+  /* Beside the name. */
+  .co-nav > .co-quote {
+    position: absolute;
+    top: 24px;
+    right: var(--side);
+  }
+
+  .co-viewer-foot {
     flex-direction: column;
     align-items: stretch;
+    gap: 16px;
+  }
+
+  .co-viewer .co-nav > * {
+    flex-basis: calc(33% - 9px);
+  }
+
+  .co-panel {
+    border-left: 0;
   }
 
   .co-article section {
@@ -1310,5 +1137,6 @@
   .co-root *::before,
   .co-root *::after {
     transition: none !important;
+    animation: none !important;
   }
 }

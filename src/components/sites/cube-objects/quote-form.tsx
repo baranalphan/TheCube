@@ -2,10 +2,11 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { dictionary, paths, type Lang } from "./i18n";
-import { objectName, OBJECTS } from "./objects";
+import { objectKind, OBJECTS } from "./objects";
 import { LIMITS, MAX_QUANTITY, wrongFields, type QuoteAnswer, type QuoteFailure, type QuoteField } from "./quote";
 
-type Status = { step: "editing" | "sending" } | { step: "sent"; delivered: boolean } | { step: "error"; error: QuoteFailure };
+type Status =
+  { step: "editing" | "sending" } | { step: "sent"; delivered: boolean } | { step: "error"; error: QuoteFailure };
 
 interface QuoteFormProps {
   lang: Lang;
@@ -93,7 +94,7 @@ export function QuoteForm({ lang, piece, onPiece }: QuoteFormProps) {
           <option value="">{t.general}</option>
           {OBJECTS.map((o) => (
             <option key={o.id} value={o.id}>
-              {objectName(o, lang)}
+              {o.name}, {objectKind(o, lang).toLocaleLowerCase(lang)}
             </option>
           ))}
         </select>
@@ -115,7 +116,14 @@ export function QuoteForm({ lang, piece, onPiece }: QuoteFormProps) {
         </div>
         <div className="co-field">
           <label htmlFor={`${id}-quantity`}>{t.quantity}</label>
-          <input {...checked("quantity")} type="number" inputMode="numeric" min={1} max={MAX_QUANTITY} defaultValue={1} />
+          <input
+            {...checked("quantity")}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={MAX_QUANTITY}
+            defaultValue={1}
+          />
           {note("quantity")}
         </div>
       </div>
@@ -138,8 +146,7 @@ export function QuoteForm({ lang, piece, onPiece }: QuoteFormProps) {
         {status.step === "sending" ? t.sending : t.send}
       </button>
       <p>
-        {t.privacy}{" "}
-        {/* A new tab, so nothing typed is lost. */}
+        {t.privacy} {/* A new tab, so nothing typed is lost. */}
         <a className="co-link" href={paths.privacy(lang)} target="_blank">
           {dictionary(lang).privacy.title}
         </a>

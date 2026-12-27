@@ -3,7 +3,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { dictionary, paths, type Lang } from "./i18n";
-import { objectName, type ObjectRecord } from "./objects";
+import { objectSlug, type ObjectRecord } from "./objects";
 import { ASSETS } from "./site";
 
 /** Pieces with a GLB (Android) and a USDZ (iPhone, iPad) in public/sites/cube-objects/ar. */
@@ -49,14 +49,14 @@ export function ArButton({ lang, object }: { lang: Lang; object: ObjectRecord })
     return (
       <a className="co-par" rel="ar" href={`${model}.usdz#allowsContentScaling=0`}>
         {/* Quick Look only opens links whose first child is an image. */}
-        <img className="co-sr" src={`${ASSETS}/solid/${object.id}.webp`} alt="" />
+        <img className="co-sr" src={`${ASSETS}/cut/${object.id}.webp`} alt="" />
         {t.open}
       </a>
     );
   }
   if (on === "android") {
     return (
-      <a className="co-par" href={sceneViewer(new URL(`${model}.glb`, window.location.href).href, objectName(object, lang))}>
+      <a className="co-par" href={sceneViewer(new URL(`${model}.glb`, window.location.href).href, object.name)}>
         {t.open}
       </a>
     );
@@ -68,7 +68,7 @@ export function ArButton({ lang, object }: { lang: Lang; object: ObjectRecord })
       return;
     }
     const { toString } = await import("qrcode");
-    const page = new URL(paths.object(lang, object.id) + DETAILS_HASH, window.location.href).href;
+    const page = new URL(paths.object(lang, objectSlug(object)) + DETAILS_HASH, window.location.href).href;
     setCode(await toString(page, { type: "svg", margin: 2, errorCorrectionLevel: "M" }));
   };
 

@@ -1,130 +1,139 @@
 /**
- * Makes the pictures that show a piece as half drawing, half photo: the share images (og) and the
- * picture on the about page. Run it again when the designer sends new pictures:
+ * Makes the pictures for shared links (og) and the icon for phones. Run it again after
+ * scripts/cube-objects-import.mjs:
  *
- *   node scripts/cube-objects-pictures.mjs
+ *   node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/cube-objects-pictures.mjs
  */
 import { mkdir, readFile } from "node:fs/promises";
 import sharp from "sharp";
-import { floorShape } from "../src/components/sites/cube-objects/engine/floor.ts";
+import { PLANS } from "../src/components/sites/cube-objects/engine/plan.ts";
 
 const ROOT = "public/sites/cube-objects";
+const [WIDTH, HEIGHT] = [1200, 630];
+const PAPER = "#eeeeec";
 const objects = JSON.parse(await readFile("src/components/sites/cube-objects/data/objects.json", "utf8"));
 
-const canvas = (width, height, background = "#000") => sharp({ create: { width, height, channels: 4, background } });
+const svg = (body) =>
+  Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}">${body}</svg>`);
 
 /** Resizes a picture and cuts it to the page, since sharp only composites what fits inside. */
-async function place(file, { x, y, w, h }, page) {
-  const box = { left: Math.round(x), top: Math.round(y), width: Math.round(w), height: Math.round(h) };
-  const left = Math.max(page.left ?? 0, box.left);
-  const top = Math.max(0, box.top);
-  const right = Math.min(page.right ?? page.width, box.left + box.width);
-  const bottom = Math.min(page.height, box.top + box.height);
-  if (right <= left || bottom <= top) return [];
-  const input = await sharp(file)
-    .resize(box.width, box.height, { fit: "fill" })
-    .extract({ left: left - box.left, top: top - box.top, width: right - left, height: bottom - top })
-    .png()
-    .toBuffer();
-  return [{ input, left, top }];
+async function place(input, x, y, w, h) {
+  const [left, top, width, height] = [x, y, w, h].map(Math.round);
+  const l = Math.max(0, left);
+  const t = Math.max(0, top);
+  const r = Math.min(WIDTH, left + width);
+  const b = Math.min(HEIGHT, top + height);
+  if (r <= l || b <= t) return [];
+  const picture = await sharp(input)
+    .resize(width, height, { fit: "fill" })
+    .extract({ left: l - left, top: t - top, width: r - l, height: b - t });
+  return [{ input: await picture.png().toBuffer(), left: l, top: t }];
 }
 
-/** The cut from cube.css, as tall as the page. */
-const cut = (height) =>
-  Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="90" height="${height}" viewBox="0 0 120 800" preserveAspectRatio="none">
-  <defs>
-    <radialGradient id="g"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".12" stop-color="#fff" stop-opacity=".26"/>
-      <stop offset=".4" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-    <linearGradient id="l" x2="0" y2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".16" stop-color="#fff"/>
-      <stop offset=".7" stop-color="#fff"/><stop offset=".92" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  </defs>
-  <ellipse cx="60" cy="340" rx="60" ry="390" fill="url(#g)"/>
-  <rect x="56.5" width="7" height="800" fill="url(#l)" opacity=".38"/><rect x="58.8" width="2.4" height="800" fill="url(#l)"/></svg>`);
-
-const logo = (width) => sharp(`${ROOT}/logo.png`).resize(width).png().toBuffer();
-
-/** The floor of a piece as its camera sees it, right of the cut. */
-function ground(o, place, width, height, from) {
-  const f = floorShape(o, place);
-  const fade = (id, stops) =>
-    `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${f.x} ${f.y}) scale(${f.rx} ${f.ry})">${stops}</radialGradient>`;
-  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width - from}" height="${height}" viewBox="${from} 0 ${width - from} ${height}">
-  <defs>${fade("l", '<stop offset=".25" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>')}
-  ${fade("n", '<stop offset=".1" stop-color="#fff" stop-opacity=".12"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>')}
-  ${fade("p", '<stop stop-color="#fff" stop-opacity=".17"/><stop offset=".3" stop-color="#fff" stop-opacity=".07"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/>')}</defs>
-  <rect width="${width}" height="${height}" fill="url(#p)"/><path d="${f.fine}" fill="none" stroke="url(#n)"/><path d="${f.lines}" fill="none" stroke="url(#l)"/><path d="${f.base}" fill="#fff" fill-opacity=".07"/></svg>`);
-}
-
-/** One piece in the camera of its photo: photo left of the cut, drawing right of it. */
-async function halves(o, width, height, fill) {
+/** One piece in steel, in the camera of its photo, on the squares of the floor. */
+async function single(o) {
   const [x0, y0, x1, y1] = o.box;
-  const k = Math.min((width * fill) / (x1 - x0), (height * fill) / (y1 - y0));
-  const left = width / 2 - ((x0 + x1) / 2) * k;
-  const top = height / 2 - ((y0 + y1) / 2) * k;
-  const at = ([x, y, w, h]) => ({ x: left + x * k, y: top + y * k, w: w * k, h: h * k });
-  const middle = Math.round(width / 2);
+  const k = Math.min(620 / (x1 - x0), 400 / (y1 - y0));
+  const left = WIDTH / 2 - ((x0 + x1) / 2) * k;
+  const top = HEIGHT / 2 + 30 - ((y0 + y1) / 2) * k;
+  const at = ([x, y, w, h]) => [left + x * k, top + y * k, w * k, h * k];
+  const M = o.m;
+  const lines = [];
+  const [X, Y] = [o.hi[0], o.hi[1]];
+  const reach = Math.max(X, Y) * 2 + 0.8;
+  const line = (a, b, strong) => {
+    const p = [a, b].map(([x, y]) => {
+      const w = M[8] * x + M[9] * y + M[11];
+      return [left + ((M[0] * x + M[1] * y + M[3]) / w) * k, top + ((M[4] * x + M[5] * y + M[7]) / w) * k, w];
+    });
+    const far = Math.hypot(...[0, 1].map((i) => Math.max(0, Math.abs((a[i] + b[i]) / 2) - [X, Y][i])));
+    const alpha = (strong ? 0.25 : 0.12) * Math.exp(-far / (reach * 0.3));
+    if (p.some((q) => q[2] < 0.4) || alpha < 0.008) return;
+    lines.push(
+      `<path d="M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}L${p[1][0].toFixed(1)} ${p[1][1].toFixed(1)}" stroke-opacity="${alpha.toFixed(3)}"/>`,
+    );
+  };
+  const n = Math.ceil(reach / 0.1);
+  for (let i = -n; i <= n; i++)
+    for (let j = -n; j <= n; j++) {
+      const [x, y] = [-X + i * 0.1, -Y + j * 0.1];
+      line([x, y], [x + 0.1, y], j % 5 === 0);
+      line([x, y], [x, y + 0.1], i % 5 === 0);
+    }
   return [
-    { input: ground(o, { left, top, k }, width, height, middle), left: middle, top: 0 },
-    ...(await place(`${ROOT}/photo/${o.id}.webp`, at(o.pc), { width, height, right: middle })),
-    ...(await place(`${ROOT}/steel/${o.id}.webp`, at(o.crop), { width, height, left: middle })),
-    { input: cut(height), left: middle - 45, top: 0 },
+    { input: svg(`<g stroke="#000">${lines.join("")}</g>`), left: 0, top: 0 },
+    ...(await place(`${ROOT}/shadow/${o.id}-p.webp`, ...at(o.sh))),
+    ...(await place(`${ROOT}/cut/${o.id}.webp`, ...at(o.cut))),
   ];
 }
 
-/** Half a square of the home page, px across; half as much down. The squares measure 50 cm. */
-const half = (s) => s * 0.5 * Math.SQRT1_2;
-
-/** The squares, fading out at the sides. */
-function squares(width, height, s) {
-  const reach = Math.ceil(height / half(s));
-  const lines = Array.from({ length: Math.ceil(width / half(s) / 2) + 2 * reach }, (_, i) => {
-    const x = (i - reach) * half(s) * 2;
-    return `M${x} 0l${2 * height} ${height}M${x} 0l${-2 * height} ${height}`;
-  }).join("");
-  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
-  <defs><radialGradient id="f"><stop offset=".45" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
-  <path d="${lines}" fill="none" stroke="url(#f)"/></svg>`);
-}
-
-/** Every piece at one scale, as on the home page. */
-async function lineup(width, height) {
-  const rows = [objects.slice(0, 6), objects.slice(6)];
-  const size = (o) => [o.iso[1] - o.iso[0], o.iso[3] - o.iso[2]];
-  const side = 48;
-  const s = 128;
-  const layers = [{ input: squares(width, height, s), left: 0, top: 0 }];
-  let floor = 268;
-  for (const row of rows) {
-    const free = width - 2 * side - row.reduce((sum, o) => sum + size(o)[0] * s, 0);
-    let x = side;
-    for (const o of row) {
-      const [w, h] = size(o).map((v) => v * s);
-      const m = o.iso[4] * s;
-      // The near corner of the piece goes to the closest crossing of the lines.
-      const [lx, ly] = o.lo;
-      const corner = [((lx - ly) * Math.SQRT1_2 - o.iso[0]) * s, (o.iso[3] - ((lx + ly) * Math.SQRT1_2) / 2) * s];
-      const across = Math.round((x + corner[0]) / half(s));
-      const down = Math.round(((floor - h + corner[1]) / half(s)) * 2);
-      const on = down + ((across + down) % 2);
-      const box = { x: across * half(s) - corner[0] - m, y: (on * half(s)) / 2 - corner[1] - m, w: w + 2 * m, h: h + 2 * m };
-      layers.push(...(await place(`${ROOT}/index/${o.id}.webp`, box, { width, height })));
-      x += w + free / (row.length - 1);
-    }
-    floor = 590;
+/** Every piece on the first page's floor, drawn as clear volumes with some already steel. */
+async function floor() {
+  const K = Math.SQRT1_2;
+  const S = 84;
+  const steel = new Set(["wardrobe-fixed", "armchair-2", "ping-pong-table", "coffee-table"]);
+  const u = (x, y) => (x - y) * K;
+  const v = (x, y) => (x + y) * K * 0.5;
+  const pieces = objects.map((o) => {
+    const [gx, gy] = PLANS.wide.pieces[o.id];
+    return { o, x: gx * 0.1 + (o.hi[0] - o.lo[0]) / 2, y: gy * 0.1 + (o.hi[1] - o.lo[1]) / 2 };
+  });
+  const range = (list) => (Math.min(...list) + Math.max(...list)) / 2;
+  const cx = range(pieces.flatMap(({ o, x, y }) => [u(x, y) + o.iso[0], u(x, y) + o.iso[1]]));
+  const cy = range(pieces.flatMap(({ o, x, y }) => [v(x, y) + o.iso[2], v(x, y) + o.iso[3]]));
+  const sx = (a) => WIDTH / 2 + (a - cx) * S;
+  const sy = (b) => HEIGHT / 2 + 12 - (b - cy) * S;
+  let grid = "";
+  for (let i = -200; i <= 200; i++) {
+    const c = i * 0.1;
+    for (const [a, b] of [
+      [
+        [c, -20],
+        [c, 20],
+      ],
+      [
+        [-20, c],
+        [20, c],
+      ],
+    ])
+      grid += `<path d="M${sx(u(...a))} ${sy(v(...a))}L${sx(u(...b))} ${sy(v(...b))}" stroke-opacity="${i % 5 ? 0.05 : 0.13}"/>`;
+  }
+  const layers = [{ input: svg(`<g stroke="#000">${grid}</g>`), left: 0, top: 0 }];
+  for (const { o, x, y } of pieces.sort((a, b) => b.x + b.y - a.x - a.y)) {
+    const [a, b, c, d] = o.iso;
+    const rim = steel.has(o.id) ? 0 : 0.3;
+    const file = steel.has(o.id) ? `steel/${o.id}` : `glass/floor/${o.id}`;
+    layers.push(
+      ...(await place(
+        `${ROOT}/${file}.webp`,
+        sx(u(x, y) + a - rim),
+        sy(v(x, y) + d + rim),
+        (b - a + 2 * rim) * S,
+        (d - c + 2 * rim) * S,
+      )),
+    );
   }
   return layers;
 }
 
+const logo = (await readFile("src/components/sites/cube-objects/logo.tsx", "utf8"))
+  .match(/"M[^"]+"/g)
+  .map((d) => d.slice(1, -1));
+const mark = (top) =>
+  svg(
+    `<g transform="translate(48 ${44 + top}) scale(.085)" fill="none" stroke="#0b0b0b"><path stroke-width="12" d="${logo[0]}"/><path stroke-width="24" d="${logo[1]}"/></g>`,
+  );
+
 await mkdir(`${ROOT}/og`, { recursive: true });
-const mark = { input: await logo(240), left: 48, top: 40 };
-const og = async (name, layers) =>
-  canvas(1200, 630).composite([...layers, mark]).flatten({ background: "#000" }).jpeg({ quality: 86, mozjpeg: true }).toFile(`${ROOT}/og/${name}.jpg`);
+const og = async (name, layers, top = 0) =>
+  sharp({ create: { width: WIDTH, height: HEIGHT, channels: 3, background: PAPER } })
+    .composite([...layers, { input: mark(top), left: 0, top: 0 }])
+    .jpeg({ quality: 88, mozjpeg: true })
+    .toFile(`${ROOT}/og/${name}.jpg`);
 
-await og("all", await lineup(1200, 630));
-for (const o of objects) await og(o.id, await halves(o, 1200, 630, 0.72));
-
-const chair = objects.find((o) => o.id === "armchair-2");
-await canvas(1600, 900).composite(await halves(chair, 1600, 900, 0.78)).flatten({ background: "#000" }).webp({ quality: 82 }).toFile(`${ROOT}/about.webp`);
+// The wardrobes stand at the top left, so here the logo goes to the foot.
+await og("all", await floor(), 515);
+await Promise.all(objects.map(async (o) => og(o.id, await single(o))));
 
 // Phones want the icon as pixels.
 await sharp("src/app/icon.svg", { density: 300 }).resize(180).png().toFile("src/app/apple-icon.png");

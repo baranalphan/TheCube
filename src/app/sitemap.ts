@@ -1,14 +1,14 @@
 import type { MetadataRoute } from "next";
 import { LANGS, paths, type Lang } from "@/components/sites/cube-objects/i18n";
 import { absolute, languages, ORIGIN } from "@/components/sites/cube-objects/metadata";
-import { OBJECTS } from "@/components/sites/cube-objects/objects";
+import { OBJECTS, objectSlug } from "@/components/sites/cube-objects/objects";
 
 /** Every page in both languages. Empty until the site knows its own address. */
 export default function sitemap(): MetadataRoute.Sitemap {
   if (!ORIGIN) return [];
   const pages: ((lang: Lang) => string)[] = [
     paths.home,
-    ...OBJECTS.map(({ id }) => (lang: Lang) => paths.object(lang, id)),
+    ...OBJECTS.map((o) => (lang: Lang) => paths.object(lang, objectSlug(o))),
     paths.about,
     paths.privacy,
   ];

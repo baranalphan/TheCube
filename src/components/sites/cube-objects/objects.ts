@@ -2,49 +2,80 @@ import records from "./data/objects.json";
 import type { Lang, Localized } from "./i18n";
 
 /**
- * One piece as the designer delivers it. Lengths are metres (x right, y back, z up); "px" are
- * pixels of the studio render. The pictures, camera and model belong together, so a changed
- * size or a new piece needs a fresh set from the designer rather than an edit here.
+ * One piece as the designer delivers it (scripts/cube-objects-import.mjs). Lengths are metres
+ * (x right, y back, z up); "px" are pixels of the studio render. The pictures, camera and model
+ * belong together, so a changed size or a new piece needs a fresh package from the designer.
  */
 export interface ObjectRecord {
   id: string;
   name: string;
+  kind: string;
   /** Width × depth × height in mm, as shown. */
   dim: string;
-  /** 1 puts ≈ in front of the size. */
-  approx: number;
   mat: string;
   /** Bounding box, metres. */
   lo: number[];
   hi: number[];
   /** The studio camera: a 3 × 4 projection matrix, row by row. */
   m: number[];
-  /** Side face turned to the camera: l or r. */
-  side: string;
   /** Bounds of the piece inside the render [x0, y0, x1, y1], px. */
   box: number[];
-  /** Place of the steel and light pictures [x, y, width, height], px. */
+  /** Places of the clear volume, the steel and the shadow [x, y, width, height], px. */
   crop: number[];
-  /** Place of the photo, px, and the pixel widths of its two sizes. */
-  pc: number[];
-  pw: number[];
-  /** Area of the picture in the line-up [u0, u1, v0, v1, margin], metres. */
+  cut: number[];
+  sh: number[];
+  /** Area of the pictures on the first page [u0, u1, v0, v1, rim], metres. */
   iso: number[];
+  /** Radius of the shadow, metres. */
+  R: number;
+  /** Studio photos: how many, width by height, what each shows, and the size of its file. */
+  shots: number;
+  ar: number;
+  views: string[];
+  sizes: number[][];
 }
 
+/** The order is the designer's: a piece on wheels follows its fixed version. */
 export const OBJECTS: ObjectRecord[] = records;
 
-const TURKISH_NAMES: Record<string, string> = {
-  "armchair-1": "Koltuk 1",
-  "armchair-2": "Koltuk 2",
-  "coffee-table": "Sehpa",
-  "mini-console": "Mini konsol",
-  "nightstand-1": "Komodin 1",
-  "nightstand-2": "Komodin 2",
-  wardrobe: "Gardırop",
-  "ping-pong-table": "Ping pong masası",
-  workstation: "Çalışma masası",
-  "dining-table": "Yemek masası",
+const KINDS: Record<string, string> = {
+  Armchair: "Koltuk",
+  "Coffee table": "Sehpa",
+  "Mini console": "Mini konsol",
+  Nightstand: "Komodin",
+  "Nightstand on wheels": "Tekerlekli komodin",
+  Wardrobe: "Gardırop",
+  "Wardrobe on wheels": "Tekerlekli gardırop",
+  "Ping pong table": "Masa tenisi masası",
+  Workstation: "Çalışma masası",
+  "Square dining table": "Kare yemek masası",
+};
+
+const VIEWS: Record<string, string> = {
+  "Front right": "Sağ ön",
+  Side: "Yan",
+  Profile: "Profil",
+  "Back right": "Sağ arka",
+  Detail: "Detay",
+  Angle: "Çapraz",
+  Front: "Ön",
+  "Low angle": "Alçak açı",
+  Back: "Arka",
+  "Back angle": "Arka çapraz",
+  "Seat edge": "Oturak kenarı",
+  Corner: "Köşe",
+  Recess: "Hazne",
+  "From above": "Üstten",
+  "Other side": "Diğer yan",
+  "Top edge": "Üst kenar",
+  "Sheet edge": "Levha kenarı",
+  Caster: "Tekerlek",
+  Centred: "Ortadan",
+  "Short side": "Kısa kenar",
+  "Long side": "Uzun kenar",
+  Perspective: "Perspektif",
+  "Open drawer": "Açık çekmece",
+  Wide: "Geniş",
 };
 
 const MATERIALS: Record<string, string> = {
@@ -64,8 +95,8 @@ const DESCRIPTIONS: Record<string, Localized> = {
     tr: "Düz levhalardan kurulan dik bir koltuk. Yan levhalar yere kadar inip ayak olur, üstlerindeki geniş levhalar kolçaktır.",
   },
   "coffee-table": {
-    en: "A low steel block with a square tray recessed into one corner of its top.",
-    tr: "Alçak bir çelik blok. Üst yüzünün bir köşesine kare bir hazne gömülüdür.",
+    en: "A low steel block with a square tray recessed into its top.",
+    tr: "Alçak bir çelik blok. Üst yüzüne kare bir hazne gömülüdür.",
   },
   "mini-console": {
     en: "A long, low console with two open compartments side by side.",
@@ -79,6 +110,10 @@ const DESCRIPTIONS: Record<string, Localized> = {
     en: "A steel cube on castors, open at the front.",
     tr: "Önü açık, tekerlekli bir çelik küp.",
   },
+  "wardrobe-fixed": {
+    en: "An open wardrobe that stands on the floor. A hanging rail runs between two perforated sides, above a row of three open compartments.",
+    tr: "Yere oturan, açık bir gardırop. Askı borusu iki delikli yan levhanın arasında uzanır, altında yan yana üç açık bölme vardır.",
+  },
   wardrobe: {
     en: "An open wardrobe on castors. A hanging rail runs between two perforated sides, above a row of three open compartments.",
     tr: "Tekerlekli, açık bir gardırop. Askı borusu iki delikli yan levhanın arasında uzanır, altında yan yana üç açık bölme vardır.",
@@ -88,8 +123,8 @@ const DESCRIPTIONS: Record<string, Localized> = {
     tr: "Tam ölçülü bir masa tenisi masası. Yer levhasından yükselen iki eğimli ayak tablayı taşır, file ise delikli bir metal levhadır.",
   },
   workstation: {
-    en: "A desk with full sheets for legs and a deep apron under the front edge of its top.",
-    tr: "Ayakları boydan boya levha olan bir çalışma masası. Tablanın ön kenarının altında derin bir alın levhası vardır.",
+    en: "A desk with full sheets for legs. The deep front below its top is a drawer as wide as the desk.",
+    tr: "Ayakları boydan boya levha olan bir çalışma masası. Tablanın altındaki derin ön yüz, masa boyunca uzanan bir çekmecedir.",
   },
   "dining-table": {
     en: "A square table. Two crossing steel planes carry a thin top that reaches past them on every side.",
@@ -97,16 +132,31 @@ const DESCRIPTIONS: Record<string, Localized> = {
   },
 };
 
-export const objectName = (o: ObjectRecord, lang: Lang) => (lang === "tr" ? (TURKISH_NAMES[o.id] ?? o.name) : o.name);
+const translate = (words: Record<string, string>, word: string, lang: Lang) =>
+  lang === "tr" ? (words[word] ?? word) : word;
 
-export const objectMaterial = (o: ObjectRecord, lang: Lang) => (lang === "tr" ? (MATERIALS[o.mat] ?? o.mat) : o.mat);
+export const objectKind = (o: ObjectRecord, lang: Lang) => translate(KINDS, o.kind, lang);
+
+export const objectMaterial = (o: ObjectRecord, lang: Lang) => translate(MATERIALS, o.mat, lang);
+
+export const viewName = (o: ObjectRecord, n: number, lang: Lang) => translate(VIEWS, o.views[n], lang);
 
 export const objectDescription = (o: ObjectRecord, lang: Lang) => DESCRIPTIONS[o.id]?.[lang] ?? "";
 
-export const objectSize = (o: ObjectRecord) => `${o.approx ? "≈ " : ""}${o.dim} mm`;
+export const objectSize = (o: ObjectRecord) => `${o.dim} mm`;
+
+/** Name of a piece in addresses: LIFTÉ is lifte, NOCTELLE 4 is noctelle-4. */
+export const objectSlug = (o: ObjectRecord) =>
+  o.name
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-");
+
+export const objectBySlug = (slug: string) => OBJECTS.find((o) => objectSlug(o) === slug);
 
 /** Position of the piece named in an address, or -1 on the page with every piece. */
 export function indexFromPath(pathname: string): number {
-  const id = /\/objects\/([^/]+)/.exec(pathname)?.[1];
-  return id ? OBJECTS.findIndex((o) => o.id === id) : -1;
+  const slug = /\/objects\/([^/]+)/.exec(pathname)?.[1];
+  return slug ? OBJECTS.findIndex((o) => objectSlug(o) === slug) : -1;
 }

@@ -1,8 +1,8 @@
-/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { dictionary, otherLang, paths, type Lang } from "./i18n";
-import { CONTACT, SITE } from "./site";
+import { Logo } from "./logo";
+import { CONTACT } from "./site";
 
 interface ArticleProps {
   lang: Lang;
@@ -20,7 +20,7 @@ export function Article({ lang, title, path, children }: ArticleProps) {
     <div className="co-root co-page">
       <header className="co-head">
         <Link className="co-logo" href={paths.home(lang)} aria-label={t.allLabel}>
-          <img src={SITE.logo} alt="" width={900} height={86} />
+          <Logo />
         </Link>
         <nav className="co-head-side">
           {/* A plain link: each language is its own document. */}
