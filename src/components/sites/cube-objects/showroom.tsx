@@ -9,7 +9,7 @@ import type { View3dState } from "./engine/object-page";
 import { Stage } from "./engine/stage";
 import { dictionary, otherLang, paths, type Lang } from "./i18n";
 import { Logo } from "./logo";
-import { indexFromPath, objectKind, OBJECTS, objectSize, objectSlug } from "./objects";
+import { indexFromPath, objectKind, objectPrice, OBJECTS, objectSize, objectSlug } from "./objects";
 import { Panel } from "./panel";
 import { PhotoStrip } from "./photo-strip";
 import { QuoteForm } from "./quote-form";
@@ -293,6 +293,7 @@ export function Showroom({ lang }: { lang: Lang }) {
               <p className="co-facts">
                 {objectKind(shown, lang)}, {objectSize(shown)}
               </p>
+              <p>{objectPrice(shown, lang)}</p>
               {in3d && <p className="co-facts">{touch ? t.dragTouch : t.dragMouse}</p>}
               {view3d === "failed" && <p className="co-facts">{t.no3d}</p>}
             </div>

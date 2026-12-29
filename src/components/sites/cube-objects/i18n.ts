@@ -50,6 +50,7 @@ const en = {
   details: {
     title: "Details",
     kind: "Type",
+    price: "Price",
     dimensions: "Dimensions",
     material: "Material",
     materialAndFinish: "Material and finish",
@@ -68,7 +69,7 @@ const en = {
   quote: {
     title: "Request a quote",
     intro:
-      "Every piece is made to order. Tell us what you have in mind and we reply by email with price, lead time and delivery.",
+      "Every piece is made to order. Tell us what you have in mind and we reply by email with a quote, lead time and delivery.",
     piece: "Object",
     general: "General question",
     name: "Name",
@@ -81,7 +82,7 @@ const en = {
     sending: "Sending",
     privacy: "We use these details only to answer your request.",
     sent: "Request received.",
-    reply: "We will reply by email with price, lead time and delivery.",
+    reply: "We will reply by email with a quote, lead time and delivery.",
     notDelivered:
       "Development mode: the request was checked but not emailed. Set RESEND_API_KEY and QUOTE_TO_EMAIL to deliver it.",
     again: "New request",
@@ -146,6 +147,7 @@ const tr: Dictionary = {
   details: {
     title: "Detaylar",
     kind: "Tür",
+    price: "Fiyat",
     dimensions: "Ölçüler",
     material: "Malzeme",
     materialAndFinish: "Malzeme ve yüzey",
@@ -164,7 +166,7 @@ const tr: Dictionary = {
   quote: {
     title: "Teklif iste",
     intro:
-      "Her parça sipariş üzerine üretilir. Aklınızdakini yazın; fiyat, üretim süresi ve teslimat bilgisini e-postayla iletelim.",
+      "Her parça sipariş üzerine üretilir. Aklınızdakini yazın; teklifimizi, üretim süresini ve teslimat bilgisini e-postayla iletelim.",
     piece: "Obje",
     general: "Genel soru",
     name: "Ad soyad",
@@ -177,7 +179,7 @@ const tr: Dictionary = {
     sending: "Gönderiliyor",
     privacy: "Bu bilgileri yalnızca talebinizi yanıtlamak için kullanırız.",
     sent: "Talebiniz bize ulaştı.",
-    reply: "Fiyat, üretim süresi ve teslimat bilgisini e-postayla göndereceğiz.",
+    reply: "Teklifimizi, üretim süresini ve teslimat bilgisini e-postayla göndereceğiz.",
     notDelivered:
       "Geliştirme modu: talep kontrol edildi ama e-postayla gönderilmedi. Göndermek için RESEND_API_KEY ve QUOTE_TO_EMAIL değerlerini tanımlayın.",
     again: "Yeni talep",

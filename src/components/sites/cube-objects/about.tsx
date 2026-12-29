@@ -18,7 +18,7 @@ const TEXT = {
       ],
       [
         "Made to order",
-        "There is no stock and no basket. Tell us which piece you want and where it should go, and we reply with price, lead time and delivery.",
+        "There is no stock and no basket. Tell us which piece you want and where it should go, and we reply with a quote, lead time and delivery.",
       ],
       [
         "True to size",
@@ -36,7 +36,7 @@ const TEXT = {
       ],
       [
         "Sipariş üzerine",
-        "Stok ve sepet yok. Hangi parçayı nereye istediğinizi yazın; fiyat, üretim süresi ve teslimat bilgisiyle dönelim.",
+        "Stok ve sepet yok. Hangi parçayı nereye istediğinizi yazın; teklifimiz, üretim süresi ve teslimat bilgisiyle dönelim.",
       ],
       [
         "Gerçek ölçü",

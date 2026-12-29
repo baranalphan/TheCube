@@ -6,6 +6,7 @@ import {
   objectDescription,
   objectKind,
   objectMaterial,
+  objectPrice,
   objectSize,
   objectTexts,
   type ObjectRecord,
@@ -17,7 +18,7 @@ interface DetailsProps {
   onQuote(): void;
 }
 
-/** Text, material and measurements of one piece. */
+/** Text, price, material and measurements of one piece. */
 export function Details({ lang, object, onQuote }: DetailsProps) {
   const t = dictionary(lang);
   const [width, depth, height] = object.dim.split(" × ");
@@ -27,9 +28,11 @@ export function Details({ lang, object, onQuote }: DetailsProps) {
 
   const texts = objectTexts(object, lang);
   const [lead, ...more] = texts?.text ?? [objectDescription(object, lang)];
+  const price = objectPrice(object, lang);
 
   const facts = [
     [t.details.kind, objectKind(object, lang)],
+    ...(price ? [[t.details.price, price]] : []),
     ...(texts
       ? [
           [t.details.dimensions, objectSize(object)],

@@ -28,7 +28,7 @@ export function StudioData({ lang }: { lang: Lang }) {
   );
 }
 
-/** No price: every piece is quoted. */
+/** No price while the prices in objects.ts are placeholders: search engines would keep them. */
 export function ObjectData({ lang, slug }: { lang: Lang; slug: string }) {
   const o = objectBySlug(slug);
   if (!o) return null;

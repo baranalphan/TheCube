@@ -674,7 +674,7 @@ export class ObjectPage {
         }
     }
     const top = small ? 150 : 116;
-    const bottom = small ? 390 : 150;
+    const bottom = small ? 410 : 150;
     const side = small ? 44 : this.photosWidth() + 78;
     const free = H - top - bottom;
     const { aim } = this;
