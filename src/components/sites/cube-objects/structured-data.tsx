@@ -1,4 +1,5 @@
 import { dictionary, paths, type Lang } from "./i18n";
+import { LOGO } from "./logo";
 import { absolute, sharePicture } from "./metadata";
 import { objectDescription, objectBySlug, objectKind, objectMaterial, objectSlug } from "./objects";
 import { CONTACT, SITE } from "./site";
@@ -17,7 +18,7 @@ export function StudioData({ lang }: { lang: Lang }) {
         "@type": "Organization",
         name: SITE.name,
         url: absolute(paths.home(lang)),
-        logo: absolute("/icon.svg"),
+        logo: absolute(LOGO),
         description: dictionary(lang).homeDescription,
         ...(email && { email }),
         ...(phone && { telephone: phone }),

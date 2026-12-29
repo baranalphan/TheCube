@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { dictionary, LANGS, paths } from "@/components/sites/cube-objects/i18n";
+import { Logo } from "@/components/sites/cube-objects/logo";
 import { Shell } from "@/components/sites/cube-objects/shell";
 import { SITE } from "@/components/sites/cube-objects/site";
 
@@ -12,6 +13,9 @@ export default function GlobalNotFound() {
   return (
     <Shell lang="en">
       <main className="co-root co-lost">
+        <div className="co-logo">
+          <Logo />
+        </div>
         <h1>404</h1>
         {LANGS.map((lang) => (
           <div key={lang} lang={lang}>

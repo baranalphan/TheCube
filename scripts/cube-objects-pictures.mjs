@@ -1,6 +1,6 @@
 /**
- * Makes the pictures for shared links (og) and the icon for phones. Run it again after
- * scripts/cube-objects-import.mjs:
+ * Makes the pictures for shared links (og), the sizes of the logo and the icon for phones. Run it
+ * again after scripts/cube-objects-import.mjs or with a new logo/logo.webp:
  *
  *   node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/cube-objects-pictures.mjs
  */
@@ -116,23 +116,22 @@ async function floor() {
   return layers;
 }
 
-const logo = (await readFile("src/components/sites/cube-objects/logo.tsx", "utf8"))
-  .match(/"M[^"]+"/g)
-  .map((d) => d.slice(1, -1));
-const mark = (top) =>
-  svg(
-    `<g transform="translate(48 ${44 + top}) scale(.085)" fill="none" stroke="#0b0b0b"><path stroke-width="12" d="${logo[0]}"/><path stroke-width="24" d="${logo[1]}"/></g>`,
-  );
+const LOGO = `${ROOT}/logo/logo.webp`;
+for (const width of [200, 400])
+  await sharp(LOGO)
+    .resize(width)
+    .webp({ quality: 90, alphaQuality: 95, smartSubsample: true })
+    .toFile(`${ROOT}/logo/logo-${width}.webp`);
 
 await mkdir(`${ROOT}/og`, { recursive: true });
-const og = async (name, layers, top = 0) =>
+const og = async (name, layers, size = 210, top = 24) =>
   sharp({ create: { width: WIDTH, height: HEIGHT, channels: 3, background: PAPER } })
-    .composite([...layers, { input: mark(top), left: 0, top: 0 }])
+    .composite([...layers, { input: await sharp(LOGO).resize(size).png().toBuffer(), left: 28, top }])
     .jpeg({ quality: 88, mozjpeg: true })
     .toFile(`${ROOT}/og/${name}.jpg`);
 
 // The wardrobes stand at the top left, so here the logo goes to the foot.
-await og("all", await floor(), 515);
+await og("all", await floor(), 150, 460);
 await Promise.all(objects.map(async (o) => og(o.id, await single(o))));
 
 // Phones want the icon as pixels.

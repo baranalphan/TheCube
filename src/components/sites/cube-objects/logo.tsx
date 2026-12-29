@@ -1,16 +1,23 @@
-import { SITE } from "./site";
+/* eslint-disable @next/next/no-img-element */
+import { ASSETS, SITE } from "./site";
 
-/** The upright and level strokes of the designer's logo. Drawn in the page, so its hairlines never vanish at small sizes. */
-export const LOGO_THIN =
-  "M0 2H263M0 272H263M2732 2H2995M2732 272H2995M321 272H595M593 0V274M661 2H935M661 137H935M661 272H935M933 2V272M1809 2H2083M1809 137H2083M1809 272H2083M2081 2V272M1002 2H1248M1002 137H1219M1002 272H1248M2427 2H2673M2427 137H2644M2427 272H2673M1469 2H1742M1469 272H1742M1740 2V272M2150 272H2352M2151.5 192V274M3048 2H3300";
-export const LOGO_THICK =
-  "M6.5 0V274M2738.5 0V274M327.5 0V274M667.5 0V274M1815.5 0V274M1008.5 0V274M2433.5 0V274M1475.5 0V274M2345.5 0V274M3174.5 0V274";
+/** The designer's file, untouched. The smaller ones are made by scripts/cube-objects-pictures.mjs. */
+export const LOGO = `${ASSETS}/logo/logo.webp`;
 
+const file = (width: number) => `${ASSETS}/logo/logo-${width}.webp ${width}w`;
+
+/** A clear picture: its white letters are read against its own dark cube, so it stands on any light ground. */
 export function Logo() {
   return (
-    <svg viewBox="0 0 3300 274" role="img" aria-label={SITE.name}>
-      <path d={LOGO_THIN} />
-      <path className="co-logo-thick" d={LOGO_THICK} />
-    </svg>
+    <img
+      src={LOGO}
+      srcSet={`${file(200)}, ${file(400)}, ${LOGO} 800w`}
+      sizes="(max-width: 760px) 120px, 200px"
+      width={800}
+      height={800}
+      alt={SITE.name}
+      fetchPriority="high"
+      draggable={false}
+    />
   );
 }

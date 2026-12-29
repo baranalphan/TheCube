@@ -216,40 +216,36 @@
   background: linear-gradient(var(--bg) 76%, #eeeeec00);
 }
 
+/* Taller than the row it stands in, so the controls keep their place. */
 .co-logo {
-  display: flex;
-  align-items: center;
-  width: clamp(180px, 20vw, 310px);
-  height: 44px;
+  --logo: clamp(150px, 13.9vw, 200px);
+  flex: none;
+  align-self: flex-start;
+  width: var(--logo);
+  height: var(--logo);
+  position: relative;
+  margin: -8px 0 calc(52px - var(--logo)) -4px;
 }
 
-/* Strokes keep their thickness at every size, or the level ones would vanish. */
-.co-logo svg {
+/* The logo is clear, so the floor fades out behind it. */
+.co-logo::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  background: radial-gradient(closest-side, var(--bg) 72%, #eeeeec00);
+  pointer-events: none;
+}
+
+.co-logo img {
+  position: relative;
+  display: block;
   width: 100%;
-  height: auto;
-  overflow: visible;
-  fill: none;
-  stroke: var(--ink);
-  shape-rendering: crispEdges;
+  height: 100%;
 }
 
-.co-logo path {
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
-}
-
-.co-logo .co-logo-thick {
-  stroke-width: 2px;
-}
-
-@media (min-resolution: 1.5dppx) {
-  .co-logo path {
-    stroke-width: 0.5px;
-  }
-
-  .co-logo .co-logo-thick {
-    stroke-width: 1.5px;
-  }
+/* Texts scroll below it here. */
+.co-page .co-logo {
+  --logo: 120px;
 }
 
 .co-head-side {
@@ -1011,6 +1007,10 @@
   padding: var(--side);
 }
 
+.co-root.co-lost .co-logo {
+  margin: 0;
+}
+
 .co-lost h1 {
   font-size: clamp(22px, 2.3vw, 34px);
   font-weight: 500;
@@ -1037,6 +1037,18 @@
 }
 
 @media (max-width: 760px) {
+  .co-logo,
+  .co-page .co-logo {
+    --logo: 120px;
+    margin-top: -14px;
+    margin-bottom: calc(58px - var(--logo));
+  }
+
+  /* The row of pieces starts below it. */
+  [data-view="object"] .co-logo {
+    --logo: 76px;
+  }
+
   .co-head-side {
     gap: 14px;
   }
