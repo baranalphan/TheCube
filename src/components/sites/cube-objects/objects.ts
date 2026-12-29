@@ -162,19 +162,19 @@ const TEXT_SHEETS: Record<string, Record<Lang, TextSheet>> = {
   },
 };
 
-/** Euros. Placeholders until the studio sets the real prices. */
+/** Turkish lira. Placeholders until the studio sets the real prices. */
 const PRICES: Record<string, number> = {
-  "armchair-1": 3400,
-  "armchair-2": 3800,
-  "coffee-table": 2400,
-  "mini-console": 2900,
-  "nightstand-1": 1600,
-  "nightstand-2": 1800,
-  "wardrobe-fixed": 8200,
-  wardrobe: 8600,
-  "ping-pong-table": 14500,
-  workstation: 5800,
-  "dining-table": 6400,
+  "armchair-1": 170_000,
+  "armchair-2": 190_000,
+  "coffee-table": 120_000,
+  "mini-console": 145_000,
+  "nightstand-1": 80_000,
+  "nightstand-2": 90_000,
+  "wardrobe-fixed": 410_000,
+  wardrobe: 430_000,
+  "ping-pong-table": 725_000,
+  workstation: 290_000,
+  "dining-table": 320_000,
 };
 
 const translate = (words: Record<string, string>, word: string, lang: Lang) =>
@@ -194,11 +194,10 @@ export const viewName = (o: ObjectRecord, n: number, lang: Lang) => translate(VI
 export const objectDescription = (o: ObjectRecord, lang: Lang) =>
   objectTexts(o, lang)?.text[0] ?? DESCRIPTIONS[o.id]?.[lang] ?? "";
 
-/** €2,400 in English, €2.400 in Turkish; "" for a piece without a price. */
+/** 120,000 TL in English, 120.000 TL in Turkish, as the typeface has no lira sign; "" for a piece without a price. */
 export function objectPrice(o: ObjectRecord, lang: Lang): string {
   const price = PRICES[o.id];
-  if (price === undefined) return "";
-  return new Intl.NumberFormat(lang, { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(price);
+  return price === undefined ? "" : `${new Intl.NumberFormat(lang).format(price)}\u00a0TL`;
 }
 
 export const objectSize = (o: ObjectRecord) => `${o.dim} mm`;
