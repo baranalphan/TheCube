@@ -94,10 +94,6 @@ const DESCRIPTIONS: Record<string, Localized> = {
     en: "An upright armchair built from flat sheets. The sides run down to the floor as legs, and the wide panels on top of them are the armrests.",
     tr: "Düz levhalardan kurulan dik bir koltuk. Yan levhalar yere kadar inip ayak olur, üstlerindeki geniş levhalar kolçaktır.",
   },
-  "coffee-table": {
-    en: "A low steel block with a square tray recessed into its top.",
-    tr: "Alçak bir çelik blok. Üst yüzüne kare bir hazne gömülüdür.",
-  },
   "mini-console": {
     en: "A long, low console with two open compartments side by side.",
     tr: "Yan yana iki açık bölmesi olan uzun ve alçak bir konsol.",
@@ -132,16 +128,56 @@ const DESCRIPTIONS: Record<string, Localized> = {
   },
 };
 
+/** What the designer's text sheet of a piece says beyond its short description. */
+interface TextSheet {
+  /** The paragraphs of the piece; they take the place of the short description. */
+  text: string[];
+  material: string;
+  weight: string;
+  production: string;
+}
+
+const TEXT_SHEETS: Record<string, Record<Lang, TextSheet>> = {
+  "coffee-table": {
+    en: {
+      text: [
+        "Caesura is a low table defined by a single intervention: a square recess, set towards one corner of an otherwise continuous surface.",
+        "At 250 × 250 mm and 30 mm deep, the recess is proportioned for the objects carried through the day, such as keys and a watch. Its depth lets them sit within the volume, preserving the clean profile of the table.",
+        "The base is set back beneath the body and remains out of view, so that the table appears to float just above the floor.",
+      ],
+      material: "Brushed 304 stainless steel",
+      weight: "Approximately 28 kg",
+      production: "Made to order. Ships in 2–6 weeks.",
+    },
+    tr: {
+      text: [
+        "Caesura, tek bir müdahaleyle tanımlanan alçak bir sehpadır: kesintisiz bir yüzeyin köşesine doğru yerleştirilmiş kare bir oyuk.",
+        "250 × 250 mm ölçüsünde ve 30 mm derinliğindeki oyuk, anahtar ve saat gibi gün boyu taşınan eşyalar için boyutlandırılmıştır. Derinliği, bu eşyaları hacmin içine alarak sehpanın yalın profilini korur.",
+        "Ayak, gövdenin altında geriye çekilmiştir ve dışarıdan görünmez. Sehpa bu sayede yerin hemen üzerinde süzülüyormuş izlenimi verir.",
+      ],
+      material: "Fırçalı 304 paslanmaz çelik",
+      weight: "Yaklaşık 28 kg",
+      production: "Siparişe özel üretilir. 2–6 hafta içinde gönderilir.",
+    },
+  },
+};
+
 const translate = (words: Record<string, string>, word: string, lang: Lang) =>
   lang === "tr" ? (words[word] ?? word) : word;
 
 export const objectKind = (o: ObjectRecord, lang: Lang) => translate(KINDS, o.kind, lang);
 
-export const objectMaterial = (o: ObjectRecord, lang: Lang) => translate(MATERIALS, o.mat, lang);
+/** The designer's texts of a piece, for the pieces that have them. */
+export const objectTexts = (o: ObjectRecord, lang: Lang): TextSheet | undefined => TEXT_SHEETS[o.id]?.[lang];
+
+export const objectMaterial = (o: ObjectRecord, lang: Lang) =>
+  objectTexts(o, lang)?.material ?? translate(MATERIALS, o.mat, lang);
 
 export const viewName = (o: ObjectRecord, n: number, lang: Lang) => translate(VIEWS, o.views[n], lang);
 
-export const objectDescription = (o: ObjectRecord, lang: Lang) => DESCRIPTIONS[o.id]?.[lang] ?? "";
+/** One paragraph on the piece. */
+export const objectDescription = (o: ObjectRecord, lang: Lang) =>
+  objectTexts(o, lang)?.text[0] ?? DESCRIPTIONS[o.id]?.[lang] ?? "";
 
 export const objectSize = (o: ObjectRecord) => `${o.dim} mm`;
 

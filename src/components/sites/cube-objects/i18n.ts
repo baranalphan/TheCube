@@ -50,7 +50,10 @@ const en = {
   details: {
     title: "Details",
     kind: "Type",
+    dimensions: "Dimensions",
     material: "Material",
+    materialAndFinish: "Material and finish",
+    weight: "Weight",
     width: "Width",
     depth: "Depth",
     height: "Height",
@@ -143,7 +146,10 @@ const tr: Dictionary = {
   details: {
     title: "Detaylar",
     kind: "Tür",
+    dimensions: "Ölçüler",
     material: "Malzeme",
+    materialAndFinish: "Malzeme ve yüzey",
+    weight: "Ağırlık",
     width: "Genişlik",
     depth: "Derinlik",
     height: "Yükseklik",

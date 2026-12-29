@@ -775,6 +775,12 @@
   gap: 24px;
 }
 
+.co-text {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .co-actions {
   display: flex;
   flex-wrap: wrap;
@@ -809,6 +815,10 @@
 .co-details dt,
 .co-details h3 {
   color: var(--dim);
+}
+
+.co-details dt {
+  flex: none;
 }
 
 .co-details dd {
